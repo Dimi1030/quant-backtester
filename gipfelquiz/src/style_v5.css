@@ -5,6 +5,8 @@
 /* ---------- live badge ---------- */
 .netpill { position: fixed; right: .7rem; bottom: calc(env(safe-area-inset-bottom, 0px) + .7rem); z-index: 60; display: inline-flex; align-items: center; gap: .45rem; padding: .32rem .75rem .32rem .6rem; border-radius: 999px; background: rgba(13,19,48,.86); box-shadow: inset 0 0 0 1px var(--line), 0 .4rem 1.2rem rgba(0,0,0,.35); font: 600 .8rem var(--body); color: var(--mawingu); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); pointer-events: none; animation: fadeIn .3s both; }
 .netpill i, .net i { width: .6rem; height: .6rem; border-radius: 50%; background: var(--safran); flex: none; }
+/* TV: centred at the very bottom edge, below the buttons, so it never covers a button or a headline */
+body:not(.is-player) .netpill { bottom: calc(env(safe-area-inset-bottom, 0px) + .45rem); left: 0; right: 0; width: max-content; margin: 0 auto; font-size: .85rem; }
 .netpill.on { color: var(--theluji); }
 .netpill.on i, .net.on i { background: var(--good); animation: livePing 2.2s ease-out infinite; }
 .netpill.down { color: #FFC9C9; box-shadow: inset 0 0 0 1px rgba(255,122,122,.6); }

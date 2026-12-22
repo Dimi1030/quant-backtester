@@ -44,6 +44,14 @@ async function readQR(page, sel) {
   }, sel);
 }
 let brokers = null;
+// taps the k-th matching button; retries when the phone redraws in between (a teammate was faster, etc.)
+async function tap(page, sel, k = 0) {
+  for (let t = 0; t < 4; t++) {
+    const els = await page.$$(sel); if (!els.length) return false;
+    try { await els[k % els.length].click({ timeout: 3000 }); return true; } catch { await wait(300); }
+  }
+  return false;
+}
 const results = []; const check = (name, ok, extra = "") => { results.push({ name, ok: !!ok, extra }); console.log((ok ? "PASS " : "FAIL ") + name + (extra ? "  " + extra : "")); };
 
 (async () => {
@@ -155,7 +163,7 @@ const results = []; const check = (name, ok, extra = "") => { results.push({ nam
         const ok = await ph.waitForFunction(() => document.querySelector("[data-act=pAnswer]:not([disabled]), #pestv"), null, { timeout: 30000 }).then(() => true).catch(() => false);
         if (!ok) { console.log("step", step, "phone", i, "no buttons"); continue; }
         if (await ph.$("#pestv")) { await ph.fill("#pestv", "1950"); await ph.click("[data-act=pEst]"); }
-        else { const btns = await ph.$$("[data-act=pAnswer]:not([disabled])"); if (btns.length) await btns[i % btns.length].click(); }
+        else await tap(ph, "[data-act=pAnswer]:not([disabled])", i);
         await wait(250);
         if (i === 0 && !reloadedPhone) {
           reloadedPhone = true; await ph.reload(); await wait(400);
@@ -204,7 +212,7 @@ const results = []; const check = (name, ok, extra = "") => { results.push({ nam
     }
     if (G.phase === "wager") {
       await wait(800);
-      for (const [i, [ph]] of phones.entries()) { const b = await ph.$$("[data-act=pWager]"); if (b.length) await b[(i + 1) % b.length].click(); await wait(300); }
+      for (const [i, [ph]] of phones.entries()) { await tap(ph, "[data-act=pWager]", i + 1); await wait(300); }
       await wait(900); await pressRemote(); continue;
     }
     console.log("unexpected phase", G.phase); break;
@@ -224,6 +232,7 @@ const results = []; const check = (name, ok, extra = "") => { results.push({ nam
     const down = await A.waitForFunction(() => /Keine Verbindung/.test((document.querySelector("#netpill") || {}).textContent || ""), null, { timeout: 40000 }).then(() => true).catch(() => false);
     check("phone shows 'Keine Verbindung' when every server is gone", down);
     check("TV shows it too", await tv.waitForFunction(() => { const p = document.querySelector("#netpill"); return p && !p.hidden && /Keine Verbindung/.test(p.textContent); }, null, { timeout: 15000 }).then(() => true).catch(() => false));
+    await shot(tv, "15c-tv-offline");
     await shot(A, "15b-phone-offline");
     brokers.stdin.write("start 9301\n");
     const up = await A.waitForFunction(() => /Live/.test((document.querySelector("#netpill") || {}).textContent || ""), null, { timeout: 40000 }).then(() => true).catch(() => false);

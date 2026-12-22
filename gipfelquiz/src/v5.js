@@ -284,7 +284,8 @@ function remoteInfo() {
     }
   }
   const tp = !!(view === "game" && game && game.phase === "question" && game.cur && game.cur.stage === "run" && timer);
-  return { sid: HOST_SID, pa, inf, an, tp: tp ? 1 : 0, run: tp && timer.running ? 1 : 0, snd: Sound.enabled ? 1 : 0, acc: remoteAcc };
+  const pk = btn && !modalOpen ? btn.dataset.act || "" : "";
+  return { sid: HOST_SID, pa, pk, inf, an, tp: tp ? 1 : 0, run: tp && timer.running ? 1 : 0, snd: Sound.enabled ? 1 : 0, acc: remoteAcc };
 }
 function handleRemotes() {
   if (!APP_MODE || view === "player") return;
@@ -295,13 +296,14 @@ function handleRemotes() {
   for (const p of ok) {
     const c = p.presence.cmd; if (!c || c.hs !== HOST_SID) continue;
     const n = Number(c.n) || 0; if (n <= (remoteDone[p.peer] || 0)) continue;
-    remoteDone[p.peer] = n; runRemote(String(c.a || ""));
+    remoteDone[p.peer] = n; runRemote(String(c.a || ""), String(c.pk || ""));
   }
 }
-function runRemote(a) {
+function runRemote(a, pk) {
   if (a === "primary") {
     if (modalOpen) { closeModal(); return; }
-    const b = primaryBtn(); if (b) b.click();
+    // only what the remote showed: if the TV moved on meanwhile (e.g. revealed by itself), the press is dropped
+    const b = primaryBtn(); if (b && (!pk || b.dataset.act === pk)) b.click();
   } else if (a === "pause") togglePause();
   else if (a === "time") A.addTime();
   else if (a === "sound") toggleSound();
@@ -368,7 +370,7 @@ onLivePeers = function () {
 const startBase = A.start;
 Object.assign(A, {
   start(b, e) {
-    if (setup.mode !== "live" || !setup.rounds.length) return startBase(b, e);
+    if (setup.mode !== "live" || !setup.rounds.length) { preloadImages(); return startBase(b, e); }
     Sound.unlock(); saveSetup(); lobbySeen = new Set(); view = "lobby"; render(); preloadImages(); keepAwake();
   },
   lobbyBack() { view = "setup"; render(); },
@@ -380,7 +382,8 @@ Object.assign(A, {
   netRetry() { Relay.pokeAll(); PS.since = Date.now(); PS.key = ""; render(); },
   rmt(b) {
     const h = myHost(); if (!h) return;
-    PS.rcmd = { n: Math.max((PS.rcmd && PS.rcmd.n || 0) + 1, Date.now()), a: b.dataset.a, hs: (h.presence.rc || {}).sid || "" };
+    const rc = h.presence.rc || {};
+    PS.rcmd = { n: Math.max((PS.rcmd && PS.rcmd.n || 0) + 1, Date.now()), a: b.dataset.a, hs: rc.sid || "", pk: b.dataset.a === "primary" ? rc.pk || "" : "" };
     remotePresence(); vibrate(25);
     b.classList.remove("sent"); void b.offsetWidth; b.classList.add("sent");
   },
@@ -446,7 +449,8 @@ let pillState = "";
 function updatePill() {
   const st = Net.status;
   const phone = view === "player" && PS.mode !== "card" && !!P.code && (APP_MODE || st === "on");
-  const host = view !== "player" && APP_MODE && liveActive() && st !== "on" && st !== "idle";
+  // TV: only during the game (setup and lobby show the connection in their own boxes)
+  const host = view === "game" && APP_MODE && liveActive() && st !== "on" && st !== "idle";
   const show = phone || host;
   const key = show ? st + (phone ? "p" : "h") : "";
   if (key === pillState) return; pillState = key;
@@ -482,6 +486,10 @@ viewTitle = function () {
   const foot = $(".title-foot");
   if (foot && !isPhone()) foot.insertAdjacentHTML("afterbegin", `<span class="appnote">${I.phone} Mitspielen ohne Anmeldung: Handy-Kamera auf den QR-Code in der Lobby richten.</span> `);
 };
-if (GQ_TARGET === "app" && "serviceWorker" in navigator && location.protocol === "https:") {
-  window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => { /* offline cache is optional */ }); });
+if (GQ_TARGET === "app") {
+  window.addEventListener("load", () => {
+    if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => { /* offline cache is optional */ });
+    // the TV loads all pictures in the background: smooth first show, and they are cached for an evening without internet
+    setTimeout(() => { if (view !== "player" && !isPhone()) preloadImages(); }, 4000);
+  });
 }

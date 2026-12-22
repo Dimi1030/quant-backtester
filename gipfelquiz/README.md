@@ -11,6 +11,19 @@ Marangu Gate (1.870 m), Ziel Uhuru Peak (5.895 m).
 Niemand braucht ein Konto und niemand muss etwas installieren. Der Fernseher zeigt einen
 QR-Code, die Handys scannen ihn, und schon wird mitgespielt.
 
+### Einmalig: die Seite einschalten
+
+Die App liegt im Ordner `docs/` dieses Branches. Damit die Adresse oben funktioniert, muss
+GitHub Pages einmal eingeschaltet werden:
+
+1. https://github.com/Dimi1030/quant-backtester/settings/pages öffnen.
+2. Unter „Build and deployment“ bei **Source** „Deploy from a branch“ wählen.
+3. Bei **Branch** `claude/focused-shannon-uw9a3c` und den Ordner **`/docs`** wählen, dann
+   **Save**.
+4. Nach ein bis zwei Minuten ist die App unter der Adresse oben erreichbar.
+
+Den Branch bitte nicht löschen, solange ihr die App nutzt.
+
 ### So läuft der Abend
 
 1. **Fernseher:** Laptop an den Fernseher anschließen, die Adresse in Chrome oder Edge öffnen
@@ -42,7 +55,8 @@ QR-Code, die Handys scannen ihn, und schon wird mitgespielt.
   verschlüsselt. Übertragen werden nur Spielstand, Teamnamen, Antworten und die
   eingegebenen Vornamen. Gespeichert wird davon nichts.
 - **Kein Internet:** Das Quiz läuft trotzdem, im Modus „Ein Bildschirm“ mit Antwortkarten am
-  Handy (dafür die Seite vorher einmal mit Internet öffnen oder die Offline-Datei nehmen).
+  Handy. Der Laptop lädt beim ersten Öffnen alle Bilder und Schriften im Hintergrund; danach
+  startet die App auch ohne Internet. Sicher ist auch die Offline-Datei.
 - **Als App installieren** (freiwillig): Auf dem Laptop zeigt der Titelbildschirm in Chrome und
   Edge „Als App installieren“. Auf dem iPhone geht es über Teilen → „Zum Home-Bildschirm“.
 - **Familienrunde mit Kinderfotos:** Die Fotos bleiben im Browser des Geräts, auf dem sie
@@ -168,7 +182,8 @@ einzelne Dateien, damit die Handys schnell laden.
 Die Playwright-Tests in `tools/tests`:
 `test_app.js` spielt die App mit Fernseher, drei Handys und Fernbedienung über zwei lokale
 MQTT-Server durch, samt Serverausfall, neu geladenen Handys und Laptop (`--real` nimmt die
-öffentlichen Server). `test_relay.js` prüft die Verbindungsschicht allein. `test_screen.js`
+öffentlichen Server). `test_offline.js` prüft Service Worker und Start ohne Internet unter
+`/quant-backtester/` wie bei GitHub Pages. `test_relay.js` prüft die Verbindungsschicht allein. `test_screen.js`
 spielt ein ganzes Spiel am Bildschirm, `test_live.js` den Live-Modus der claude.ai-Version
 (`GQ_FILE=…` wählt die Datei); `mocks.js` ersetzt dort die Live-Verbindung und die
 Sprachausgabe. Die lokalen Server (`brokers.js`) brauchen die npm-Pakete `aedes` und

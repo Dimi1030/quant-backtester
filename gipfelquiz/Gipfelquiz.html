@@ -817,6 +817,172 @@ body.spot-1 .sp1, body.spot-2 .sp2, body.spot-3 .sp3 { opacity: 1; }
   .spot { width: 60vw; margin-left: -30vw; }
 }
 
+/* ---------- Version 4: the Christmas show (family round, opening, wheel, music box, hats) ---------- */
+
+/* Santa hats on every team avatar */
+.hat { position: absolute; left: -24%; top: -44%; z-index: 2; width: 84%; aspect-ratio: 64 / 56; transform: rotate(-20deg); pointer-events: none;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 56'><path d='M6 42 C10 24 24 8 42 6 C54 5 62 14 60 26 C56 22 50 21 46 24 C40 29 41 38 46 44 Z' fill='%23D62E3C'/><path d='M15 30 C22 19 33 12 45 10' stroke='%23F2707C' stroke-width='3' fill='none' stroke-linecap='round' opacity='.75'/><rect x='2' y='38' width='48' height='14' rx='7' fill='%23FBF7F0'/><circle cx='59' cy='29' r='6.5' fill='%23FBF7F0'/></svg>") center / contain no-repeat;
+  filter: drop-shadow(0 .12rem .18rem rgba(0,0,0,.4)); }
+.av, .pav-w, .award-avw, .op-av, .pop-av { position: relative; display: inline-block; line-height: 0; flex: none; }
+.ts .av { display: block; }
+.rrow .av { display: block; width: 3.3rem; height: 3.3rem; }
+.phead > .av { flex: none; display: block; }
+.tcard-av .hat { left: -18%; top: -40%; width: 70%; }
+.pcol.p1 .hat { display: none; }
+.award-avw { margin-top: .4rem; }
+
+/* ---------- Setup: family card and show options ---------- */
+.famcard { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: .8rem; align-items: center; padding: .7rem .8rem; border-radius: var(--r-m);
+  background: linear-gradient(110deg, rgba(229,72,125,.24), rgba(246,180,39,.14) 60%, rgba(21,29,68,.9)); box-shadow: inset 0 0 0 2px rgba(229,72,125,.55), 0 .6rem 1.4rem rgba(0,0,0,.3); }
+.famcard.empty { animation: famPulse 2.4s ease-in-out infinite; }
+@keyframes famPulse { 50% { box-shadow: inset 0 0 0 2px rgba(229,72,125,.95), 0 0 1.8rem rgba(229,72,125,.35); } }
+.famcard-ic { width: 2.8rem; height: 2.8rem; border-radius: 50%; display: grid; place-items: center; background: var(--hibiskus); color: #fff; }
+.famcard-ic svg { width: 1.5rem; height: 1.5rem; }
+.famcard-t { min-width: 0; }
+.famcard-t b { display: flex; align-items: center; gap: .45rem; font: 800 1.1rem var(--display); }
+.famcard-t b em { font: 800 .66rem/1 var(--display); font-style: normal; letter-spacing: .12em; text-transform: uppercase; background: var(--safran); color: var(--ink); padding: .2rem .45rem; border-radius: 999px; }
+.famcard-t span { display: block; font-size: var(--t-xs); color: var(--theluji); opacity: .88; }
+.famtoggle { border: 0; border-radius: 999px; padding: .35rem .75rem; display: inline-flex; align-items: center; gap: .3rem; font: 700 var(--t-xs) var(--body); background: var(--usiku-3); color: var(--mawingu); white-space: nowrap; }
+.famtoggle[aria-pressed="true"] { background: var(--good); color: #0B2A14; }
+.famtoggle svg { width: .9rem; height: .9rem; }
+.xchips { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: flex-end; align-items: center; }
+.xchip { display: inline-flex; align-items: center; gap: .35rem; border: 0; border-radius: 999px; padding: .38rem .75rem; font: 600 var(--t-s) var(--body); background: var(--usiku); color: var(--mawingu); box-shadow: inset 0 0 0 1px var(--line); }
+.xchip svg { width: 1rem; height: 1rem; flex: none; }
+.xchip[aria-pressed="true"] { background: rgba(246,180,39,.16); color: var(--safran); box-shadow: inset 0 0 0 2px var(--safran); }
+.showopts { margin-top: .2rem; }
+/* the start button stays in view, however long the setup gets */
+.setup-foot { position: sticky; bottom: 0; z-index: 5; margin-top: .6rem; padding: .9rem 0 .3rem; background: linear-gradient(180deg, rgba(8,12,34,0), rgba(8,12,34,.94) 38%); }
+#voicepick { max-width: 17rem; border: 0; border-radius: .6rem; padding: .42rem .6rem; background: var(--usiku); color: var(--theluji); box-shadow: inset 0 0 0 1px var(--line); font: 600 var(--t-s) var(--body); }
+
+/* ---------- Family round editor ---------- */
+.modal.fam-modal { width: min(100%, 70rem); }
+.modal-head h3 { display: flex; align-items: center; gap: .5rem; }
+.modal-head h3 svg { width: 1.5rem; height: 1.5rem; color: var(--hibiskus); }
+.fam-names { display: grid; gap: .45rem; padding: .7rem .8rem; border-radius: .9rem; background: var(--usiku); box-shadow: inset 0 0 0 1px var(--line); }
+.fam-names > b { font: 700 .95rem var(--display); }
+.fam-chips { display: flex; flex-wrap: wrap; gap: .35rem; }
+.fam-name { display: inline-flex; align-items: center; gap: .25rem; padding: .22rem .65rem; border-radius: 999px; background: var(--usiku-3); font-size: var(--t-s); }
+.fam-name.own { background: rgba(229,72,125,.24); padding-right: .3rem; }
+.fam-name button { border: 0; background: none; padding: 0; width: 1.2rem; height: 1.2rem; display: grid; place-items: center; color: var(--mawingu); }
+.fam-name button svg { width: .75rem; height: .75rem; }
+.fam-addname { display: flex; gap: .5rem; }
+.fam-add { display: flex; flex-wrap: wrap; gap: .5rem; }
+.fam-add .btn, .fam-foot .btn { cursor: pointer; }
+.fam-list { display: grid; gap: .6rem; max-height: 40vh; overflow: auto; padding: .15rem .25rem .15rem .1rem; }
+.fam-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .8rem; align-items: start; padding: .7rem; border-radius: .9rem; background: var(--usiku); box-shadow: inset 0 0 0 2px rgba(107,219,132,.5); }
+.fam-item.bad { box-shadow: inset 0 0 0 2px rgba(246,180,39,.6); }
+.fam-thumb { width: 6.8rem; height: 6.8rem; object-fit: cover; border-radius: .6rem; box-shadow: 0 .4rem .9rem rgba(0,0,0,.35); }
+.fam-ic { width: 2.6rem; height: 2.6rem; border-radius: 50%; display: grid; place-items: center; background: var(--usiku-3); color: var(--safran); }
+.fam-ic svg { width: 1.3rem; height: 1.3rem; }
+.fam-fields { display: grid; gap: .4rem; min-width: 0; }
+.fam-type { display: flex; align-items: center; gap: .35rem; font: 700 1rem var(--display); }
+.fam-type svg { width: 1.05rem; height: 1.05rem; color: var(--hibiskus); }
+.fam-fields input, .fam-fields textarea, .fam-fields select, .fam-addname input { width: 100%; min-width: 0; border: 0; border-radius: .55rem; padding: .45rem .6rem; background: var(--usiku-2); color: var(--theluji); box-shadow: inset 0 0 0 1px var(--line); font: 500 var(--t-s)/1.35 var(--body); resize: vertical; }
+.fam-fields input.ok { box-shadow: inset 0 0 0 1.5px rgba(107,219,132,.65); }
+.fam-fields input:focus, .fam-fields textarea:focus, .fam-fields select:focus, .fam-addname input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--safran); }
+.fam-row { display: flex; align-items: center; gap: .5rem; font-size: var(--t-s); color: var(--mawingu); white-space: nowrap; }
+.fam-row select { flex: 1; width: auto; }
+.fam-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; }
+.fam-side { display: grid; gap: .45rem; justify-items: end; }
+.fam-st { display: inline-flex; align-items: center; gap: .2rem; font: 700 var(--t-xs) var(--body); color: var(--safran); white-space: nowrap; }
+.fam-item:not(.bad) .fam-st { color: var(--good); }
+.fam-st svg { width: .9rem; height: .9rem; }
+.fam-empty { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .9rem; align-items: center; padding: 1rem; border-radius: .9rem; background: rgba(229,72,125,.1); box-shadow: inset 0 0 0 1px rgba(229,72,125,.4); }
+.fam-empty svg { width: 2.4rem; height: 2.4rem; color: var(--hibiskus); }
+.fam-empty p { margin: 0; }
+.fam-foot { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.fam-foot .spacer { flex: 1; }
+.fam-count { font-weight: 700; }
+
+/* ---------- Family photos: pixel reveal ---------- */
+.zoomframe canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.zoomframe.px img { visibility: hidden; }
+
+/* ---------- Music box ---------- */
+.qimg.mbox { display: grid; place-items: center; align-content: center; gap: 1rem; padding: 1.4rem; background: radial-gradient(120% 90% at 50% 20%, #2A3A86, #121A40 70%); }
+.mb-glow { position: absolute; inset: 0; background: radial-gradient(42% 34% at 50% 46%, rgba(246,180,39,.28), transparent); animation: mbGlow 2.6s ease-in-out infinite; pointer-events: none; }
+@keyframes mbGlow { 50% { opacity: .45; } }
+.xylo { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 3.5%; width: 86%; height: clamp(8rem, 30vh, 17rem); }
+.xylo i { position: relative; flex: 1; height: var(--h); border-radius: .6rem; transform-origin: 50% 100%;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 62%, #fff), var(--c) 42%, color-mix(in srgb, var(--c) 72%, #000));
+  box-shadow: 0 .4rem 0 color-mix(in srgb, var(--c) 55%, #000), 0 .8rem 1.4rem rgba(0,0,0,.35); }
+.xylo i::before, .xylo i::after { content: ""; position: absolute; left: 50%; width: .5rem; height: .5rem; margin-left: -.25rem; border-radius: 50%; background: rgba(13,19,48,.45); }
+.xylo i::before { top: 9%; } .xylo i::after { bottom: 9%; }
+.xylo i.hit { animation: barHit .45s cubic-bezier(.2,.9,.3,1.4); }
+@keyframes barHit { 0% { transform: scaleY(.9) translateY(.25rem); filter: brightness(2.1); box-shadow: 0 0 2.6rem var(--c); } 100% { transform: none; filter: brightness(1); } }
+.mb-cap { position: relative; margin: 0; display: flex; align-items: center; gap: .4rem; font: 700 1.05rem var(--display); color: var(--mawingu); }
+.mb-cap svg { width: 1.15rem; height: 1.15rem; color: var(--safran); }
+.mb-play { position: relative; }
+.mnote { position: fixed; z-index: 36; width: 2.3rem; height: 2.3rem; pointer-events: none; filter: drop-shadow(0 .2rem .4rem rgba(0,0,0,.5)); }
+.mnote svg { width: 100%; height: 100%; display: block; }
+
+/* ---------- Opening show ---------- */
+.opening { align-items: center; justify-content: center; gap: 1.4rem; }
+.opening > .topbar { align-self: stretch; }
+.op-title { display: grid; gap: .5rem; justify-items: center; text-align: center; transition: transform .8s cubic-bezier(.2,.9,.3,1), margin .8s; }
+.op-title h2 { font: 800 clamp(3rem, 7vw, 6.6rem)/1 var(--display); font-stretch: 78%; text-transform: uppercase; background-size: 100% 1em; }
+.op-title.small { transform: scale(.6); margin-block: -1.6rem -1rem; }
+.op-cards { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 15.5rem)); gap: 1.2rem; justify-content: center; width: 100%; }
+.op-card { position: relative; display: grid; justify-items: center; gap: .3rem; padding: 1.7rem 1rem 1.2rem; border-radius: 1.4rem; text-align: center; min-width: 0;
+  background: linear-gradient(170deg, color-mix(in srgb, var(--tc) 36%, #151D44), #101838 72%); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--tc) 70%, transparent), 0 1.2rem 2.4rem rgba(0,0,0,.45);
+  opacity: 0; transform: translateY(3rem) scale(.8); transition: opacity .5s, transform .7s cubic-bezier(.2,.9,.3,1.35), box-shadow .5s, filter .5s; }
+.op-card.show { opacity: 1; transform: none; }
+.op-cards:has(.lit) .op-card.show:not(.lit) { filter: brightness(.55) saturate(.7); transform: scale(.94); }
+.op-card.lit { transform: scale(1.12); z-index: 2; box-shadow: inset 0 0 0 3px var(--tc), 0 0 3.2rem color-mix(in srgb, var(--tc) 60%, transparent), 0 1.4rem 3rem rgba(0,0,0,.5); }
+.op-av { width: 7rem; height: 7rem; margin-top: .4rem; }
+.op-av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 .3rem var(--tc), 0 .8rem 1.6rem rgba(0,0,0,.45); }
+.op-k { margin-top: .5rem; font: 800 var(--t-xs) var(--display); letter-spacing: .16em; text-transform: uppercase; color: var(--tc); }
+.op-n { font: 800 2rem/1 var(--display); font-stretch: 82%; overflow-wrap: anywhere; }
+.op-m { min-height: 1.2em; font-size: var(--t-s); color: var(--mawingu); }
+.op-foot { display: flex; gap: .8rem; justify-content: center; min-height: 4.2rem; align-items: center; }
+.btn.hidden { display: none; }
+
+/* ---------- Wheel of fortune ---------- */
+.wheelov { position: fixed; inset: 0; z-index: 46; display: grid; place-items: center; overflow: auto; padding: 1rem max(16px, env(safe-area-inset-right, 0px)) 1rem max(16px, env(safe-area-inset-left, 0px));
+  background: radial-gradient(70% 70% at 62% 50%, rgba(31,42,92,.92), rgba(5,8,26,.97)); }
+.wh-in { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "head wheel" "res wheel" "foot wheel"; align-items: center; gap: 1rem 3rem; width: min(100%, 92rem); }
+.wh-head { grid-area: head; display: grid; gap: .7rem; justify-items: start; }
+.wh-head h2 { font: 800 clamp(2.8rem, 5vw, 4.6rem)/1 var(--display); font-stretch: 80%; text-transform: uppercase; background-size: 100% 1em; }
+.wh-team { display: flex; align-items: center; gap: .8rem; padding: .55rem 1.3rem .55rem .55rem; border-radius: 999px; background: color-mix(in srgb, var(--tc) 22%, #151D44); box-shadow: inset 0 0 0 2px var(--tc); }
+.wh-team .av img { width: 3.6rem; height: 3.6rem; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 .2rem var(--tc); }
+.wh-team b { font: 800 1.6rem var(--display); }
+.wh-team > span:last-child { color: var(--mawingu); }
+.wh-wrap { grid-area: wheel; position: relative; width: min(42rem, 78vh, 88vw); aspect-ratio: 1; }
+.wh { width: 100%; height: 100%; display: block; filter: drop-shadow(0 1.6rem 3rem rgba(0,0,0,.55)); }
+.wh-pointer { position: absolute; left: 50%; top: -1.4rem; z-index: 2; width: 0; height: 0; transform: translateX(-50%); transform-origin: 50% 10%;
+  border-left: 1.7rem solid transparent; border-right: 1.7rem solid transparent; border-top: 3.3rem solid var(--theluji); filter: drop-shadow(0 .3rem .4rem rgba(0,0,0,.55)); }
+.wh-t { font: 800 25px var(--display); letter-spacing: .01em; }
+.wh-l { fill: #FFE38A; animation: whBlink .7s steps(1) infinite; }
+.wh-l.b { animation-delay: -.35s; }
+@keyframes whBlink { 50% { fill: #6B5320; } }
+.wh-res { grid-area: res; display: grid; gap: .4rem; min-height: 6.5rem; margin: 0; align-content: center; }
+.wh-res b { font: 800 3rem/1 var(--display); font-stretch: 82%; color: var(--safran); }
+.wh-res span { font-size: 1.35rem; max-width: 34rem; text-wrap: balance; }
+.wh-foot { grid-area: foot; display: flex; flex-wrap: wrap; gap: .8rem; }
+
+/* ---------- Phones ---------- */
+.pnote svg { width: 1.05em; height: 1.05em; vertical-align: -.18em; color: var(--safran); }
+.pmsg.pwheel > svg { width: 3.4rem; height: 3.4rem; color: var(--safran); }
+.pmsg.pwheel .btn { margin-top: .4rem; }
+.pop-av { width: 6.4rem; height: 6.4rem; margin-bottom: .4rem; }
+.pop-av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 .3rem var(--tc), 0 0 2rem var(--tc); }
+.pmsg.pop { animation: popIn .55s cubic-bezier(.2,.9,.3,1.5) both; }
+@keyframes popIn { from { transform: scale(.6); opacity: 0; } }
+
+@media (max-width: 1000px) {
+  .wh-in { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "wheel" "res" "foot"; justify-items: center; text-align: center; }
+  .wh-head { justify-items: center; }
+}
+@media (max-width: 760px) {
+  .famcard { grid-template-columns: auto minmax(0, 1fr); }
+  .famcard .btn, .famtoggle { grid-column: 1 / -1; justify-self: start; }
+  .fam-item { grid-template-columns: minmax(0, 1fr); }
+  .fam-side { justify-items: start; grid-auto-flow: column; align-items: center; }
+  .fam-grid { grid-template-columns: minmax(0, 1fr); }
+  .op-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .op-av { width: 5rem; height: 5rem; }
+}
+
 </style>
 </head><body>
 
@@ -1306,6 +1472,80 @@ ROUNDS.push(
   ROUNDS.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 })();
 
+/* =====================================================================
+   Version 4: Hörrätsel (Spieluhr-Melodien) und die Familienrunde.
+   Melodien: [Ton, Dauer in Vierteln]; "R" ist eine Pause. Alle Melodien
+   sind gemeinfrei (Volkslieder, Klassik, alte Weihnachtslieder).
+   ===================================================================== */
+const MELODIES = {
+  jingle: { bpm: 168, n: [["E4", 1], ["E4", 1], ["E4", 2], ["E4", 1], ["E4", 1], ["E4", 2], ["E4", 1], ["G4", 1], ["C4", 1.5], ["D4", 0.5], ["E4", 4], ["F4", 1], ["F4", 1], ["F4", 1.5], ["F4", 0.5], ["F4", 1], ["E4", 1], ["E4", 1], ["E4", 0.5], ["E4", 0.5], ["E4", 1], ["D4", 1], ["D4", 1], ["E4", 1], ["D4", 2], ["G4", 2]] },
+  stille: { bpm: 104, n: [["G4", 0.75], ["A4", 0.25], ["G4", 0.5], ["E4", 1.5], ["G4", 0.75], ["A4", 0.25], ["G4", 0.5], ["E4", 1.5], ["D5", 1], ["D5", 0.5], ["B4", 1.5], ["C5", 1], ["C5", 0.5], ["G4", 1.5], ["A4", 1], ["A4", 0.5], ["C5", 0.75], ["B4", 0.25], ["A4", 0.5], ["G4", 0.75], ["A4", 0.25], ["G4", 0.5], ["E4", 1.5]] },
+  wewish: { bpm: 152, n: [["G4", 1], ["C5", 1], ["C5", 0.5], ["D5", 0.5], ["C5", 0.5], ["B4", 0.5], ["A4", 1], ["A4", 1], ["A4", 1], ["D5", 1], ["D5", 0.5], ["E5", 0.5], ["D5", 0.5], ["C5", 0.5], ["B4", 1], ["G4", 1], ["G4", 1], ["E5", 1], ["E5", 0.5], ["F5", 0.5], ["E5", 0.5], ["D5", 0.5], ["C5", 1], ["A4", 1], ["G4", 0.5], ["G4", 0.5], ["A4", 1], ["D5", 1], ["B4", 1], ["C5", 2]] },
+  deck: { bpm: 144, n: [["G4", 1.5], ["F4", 0.5], ["E4", 1], ["D4", 1], ["C4", 1], ["D4", 1], ["E4", 1], ["C4", 1], ["D4", 0.5], ["E4", 0.5], ["F4", 0.5], ["D4", 0.5], ["E4", 1.5], ["D4", 0.5], ["C4", 1], ["B3", 1], ["C4", 2]] },
+  morgen: { bpm: 126, n: [["C4", 1], ["C4", 1], ["G4", 1], ["G4", 1], ["A4", 1], ["A4", 1], ["G4", 2], ["F4", 1], ["F4", 1], ["E4", 1], ["E4", 1], ["D4", 1], ["D4", 1], ["C4", 2]] },
+  tannenbaum: { bpm: 112, n: [["G3", 1], ["C4", 0.75], ["C4", 0.25], ["C4", 1.5], ["D4", 0.5], ["E4", 0.75], ["E4", 0.25], ["E4", 1.5], ["E4", 0.5], ["D4", 0.5], ["E4", 0.5], ["F4", 1], ["B3", 1], ["D4", 1], ["C4", 2]] },
+  joy: { bpm: 112, n: [["C5", 2], ["B4", 1.5], ["A4", 0.5], ["G4", 3], ["F4", 1], ["E4", 2], ["D4", 2], ["C4", 3], ["G4", 1], ["A4", 3], ["A4", 1], ["B4", 3], ["B4", 1], ["C5", 3]] },
+  freude: { bpm: 132, n: [["E4", 1], ["E4", 1], ["F4", 1], ["G4", 1], ["G4", 1], ["F4", 1], ["E4", 1], ["D4", 1], ["C4", 1], ["C4", 1], ["D4", 1], ["E4", 1], ["E4", 1.5], ["D4", 0.5], ["D4", 2]] },
+  elise: { bpm: 132, n: [["E5", 0.5], ["D#5", 0.5], ["E5", 0.5], ["D#5", 0.5], ["E5", 0.5], ["B4", 0.5], ["D5", 0.5], ["C5", 0.5], ["A4", 1], ["R", 0.5], ["C4", 0.5], ["E4", 0.5], ["A4", 0.5], ["B4", 1], ["R", 0.5], ["E4", 0.5], ["G#4", 0.5], ["B4", 0.5], ["C5", 1.5]] },
+  tetris: { bpm: 150, n: [["E5", 1], ["B4", 0.5], ["C5", 0.5], ["D5", 1], ["C5", 0.5], ["B4", 0.5], ["A4", 1], ["A4", 0.5], ["C5", 0.5], ["E5", 1], ["D5", 0.5], ["C5", 0.5], ["B4", 1.5], ["C5", 0.5], ["D5", 1], ["E5", 1], ["C5", 1], ["A4", 1], ["A4", 2]] },
+  birthday: { bpm: 120, n: [["G4", 0.75], ["G4", 0.25], ["A4", 1], ["G4", 1], ["C5", 1], ["B4", 2], ["G4", 0.75], ["G4", 0.25], ["A4", 1], ["G4", 1], ["D5", 1], ["C5", 2]] },
+  jakob: { bpm: 132, n: [["C4", 1], ["D4", 1], ["E4", 1], ["C4", 1], ["C4", 1], ["D4", 1], ["E4", 1], ["C4", 1], ["E4", 1], ["F4", 1], ["G4", 2], ["E4", 1], ["F4", 1], ["G4", 2]] },
+  brahms: { bpm: 112, n: [["E4", 0.5], ["E4", 0.5], ["G4", 2], ["E4", 0.5], ["E4", 0.5], ["G4", 2], ["E4", 0.5], ["G4", 0.5], ["C5", 1], ["B4", 1.5], ["A4", 0.5], ["A4", 1], ["G4", 2]] },
+  berg: { bpm: 138, n: [["A3", 0.5], ["B3", 0.5], ["C4", 0.5], ["D4", 0.5], ["E4", 0.5], ["C4", 0.5], ["E4", 1], ["D#4", 0.5], ["B3", 0.5], ["D#4", 1], ["D4", 0.5], ["A#3", 0.5], ["D4", 1], ["A3", 0.5], ["B3", 0.5], ["C4", 0.5], ["D4", 0.5], ["E4", 0.5], ["C4", 0.5], ["E4", 0.5], ["A4", 0.5], ["G4", 0.5], ["E4", 0.5], ["C4", 0.5], ["E4", 0.5], ["G4", 2]] },
+  nacht: { bpm: 126, n: [["G4", 1], ["D4", 0.5], ["G4", 1], ["D4", 0.5], ["G4", 0.5], ["D4", 0.5], ["G4", 0.5], ["B4", 0.5], ["D5", 2], ["C5", 1], ["A4", 0.5], ["C5", 1], ["A4", 0.5], ["C5", 0.5], ["A4", 0.5], ["F#4", 0.5], ["A4", 0.5], ["D4", 2]] },
+  fuenfte: { bpm: 108, n: [["R", 0.5], ["G4", 0.5], ["G4", 0.5], ["G4", 0.5], ["D#4", 3], ["R", 0.5], ["F4", 0.5], ["F4", 0.5], ["F4", 0.5], ["D4", 3]] },
+  entchen: { bpm: 126, n: [["C4", 0.5], ["D4", 0.5], ["E4", 0.5], ["F4", 0.5], ["G4", 1], ["G4", 1], ["A4", 0.5], ["A4", 0.5], ["A4", 0.5], ["A4", 0.5], ["G4", 2], ["A4", 0.5], ["A4", 0.5], ["A4", 0.5], ["A4", 0.5], ["G4", 2], ["F4", 0.5], ["F4", 0.5], ["F4", 0.5], ["F4", 0.5], ["E4", 1], ["E4", 1], ["D4", 0.5], ["D4", 0.5], ["D4", 0.5], ["D4", 0.5], ["C4", 2]] },
+  haenschen: { bpm: 126, n: [["G4", 1], ["E4", 1], ["E4", 2], ["F4", 1], ["D4", 1], ["D4", 2], ["C4", 1], ["D4", 1], ["E4", 1], ["F4", 1], ["G4", 1], ["G4", 1], ["G4", 2]] }
+};
+
+(() => {
+  const q = (mel, o, f, qq = "Welche Melodie spielt die Spieluhr?") => ({ q: qq, mel, o, f });
+  const hoeren = {
+    id: "hoeren", kind: "mc", title: "Hörrätsel", sub: "Welche Melodie spielt die Spieluhr?",
+    colors: ["anga", "safran"], img: "ill_hoeren",
+    saying: { sw: "Ngoma ivumayo haidumu.", de: "Die Trommel, die am lautesten dröhnt, hält nicht lange." },
+    rules: [
+      "Die Spieluhr spielt eine bekannte Melodie: Weihnachtslieder, Klassik, Kinderlieder.",
+      "Ihr dürft sie so oft hören, wie ihr wollt – einfach „Nochmal“ drücken.",
+      "Gesungen wird erst nach der Auflösung!"
+    ],
+    questions: [
+      q("jingle", ["Jingle Bells", "Kling, Glöckchen, klingelingeling", "We Wish You a Merry Christmas", "Morgen, Kinder, wird’s was geben"], "„Jingle Bells“ wurde 1857 in den USA veröffentlicht. 1965 war es das erste Lied, das im Weltall gespielt wurde: Die Astronauten von Gemini 6 hatten eine Mundharmonika und Glöckchen dabei."),
+      q("stille", ["Stille Nacht, heilige Nacht", "O du fröhliche", "Leise rieselt der Schnee", "Ihr Kinderlein, kommet"], "„Stille Nacht“ erklang zum ersten Mal an Heiligabend 1818 in Oberndorf bei Salzburg, begleitet von einer Gitarre. Heute wird es in über 300 Sprachen gesungen."),
+      q("wewish", ["We Wish You a Merry Christmas", "Jingle Bells", "Deck the Halls", "Feliz Navidad"], "Das Lied kommt aus England. In einer Strophe verlangen die Sänger Feigenpudding – und wollen erst gehen, wenn sie welchen bekommen!"),
+      q("deck", ["Deck the Halls (Fa-la-la-la-la)", "Joy to the World", "Jingle Bells", "Rudolph, das rotnasige Rentier"], "Die Melodie stammt aus Wales und ist mehrere hundert Jahre alt."),
+      q("morgen", ["Morgen kommt der Weihnachtsmann", "Alle meine Entchen", "Hänschen klein", "Bruder Jakob"], "Die Melodie ist ein altes französisches Volkslied. Mozart schrieb zwölf Variationen darüber, und auf Englisch kennt man sie als „Twinkle, Twinkle, Little Star“."),
+      q("tannenbaum", ["O Tannenbaum", "Alle Jahre wieder", "Süßer die Glocken nie klingen", "Es ist ein Ros entsprungen"], "Die Weihnachtsfassung schrieb der Leipziger Lehrer Ernst Anschütz im Jahr 1824. Die Melodie selbst ist noch älter."),
+      q("joy", ["Freue dich, Welt (Joy to the World)", "Tochter Zion", "Stille Nacht, heilige Nacht", "O du fröhliche"], "Der Text stammt vom Engländer Isaac Watts aus dem Jahr 1719. Die Melodie wurde lange Georg Friedrich Händel zugeschrieben."),
+      q("freude", ["Ode an die Freude (Beethoven)", "Für Elise (Beethoven)", "Eine kleine Nachtmusik (Mozart)", "Der Frühling (Vivaldi)"], "Die Melodie aus Beethovens 9. Sinfonie ist heute die Hymne der Europäischen Union."),
+      q("elise", ["Für Elise", "Mondscheinsonate", "Ode an die Freude", "Schwanensee"], "Beethoven schrieb das Klavierstück um 1810. Wer Elise war, weiß bis heute niemand ganz genau."),
+      q("tetris", ["Tetris-Melodie", "Super-Mario-Melodie", "Pac-Man-Melodie", "Pokémon-Titelmelodie"], "Eigentlich ist das ein russisches Volkslied aus dem 19. Jahrhundert: „Korobeiniki“. Weltberühmt wurde es durch das Spiel Tetris."),
+      q("birthday", ["Happy Birthday", "Hoch soll er leben", "Viel Glück und viel Segen", "Wie schön, dass du geboren bist"], "Die Melodie schrieben die amerikanischen Schwestern Mildred und Patty Hill im Jahr 1893 – damals noch als Morgenlied für Kinder."),
+      q("jakob", ["Bruder Jakob", "Alle meine Entchen", "Kuckuck, Kuckuck, ruft’s aus dem Wald", "Hänschen klein"], "„Bruder Jakob“ ist ein Kanon: Mehrere Gruppen singen dieselbe Melodie versetzt – und es passt trotzdem zusammen."),
+      q("brahms", ["Guten Abend, gut’ Nacht", "Weißt du, wie viel Sternlein stehen", "Der Mond ist aufgegangen", "Schlaf, Kindlein, schlaf"], "Johannes Brahms schrieb das Wiegenlied 1868 als Geschenk für eine Freundin, die gerade ein Baby bekommen hatte."),
+      q("berg", ["In der Halle des Bergkönigs", "Der Hummelflug", "Säbeltanz", "Walkürenritt"], "Edvard Grieg schrieb die Musik für das Theaterstück „Peer Gynt“. Sie wird immer schneller und lauter – bis zum großen Knall."),
+      q("nacht", ["Eine kleine Nachtmusik (Mozart)", "Für Elise (Beethoven)", "Ode an die Freude (Beethoven)", "Der Nussknacker (Tschaikowsky)"], "Mozart komponierte die „Kleine Nachtmusik“ im Jahr 1787 in Wien."),
+      q("fuenfte", ["Beethovens 5. Sinfonie", "Also sprach Zarathustra", "Der Hummelflug", "Boléro"], "Ta-ta-ta-taaa! Diese vier Töne gehören zu den berühmtesten der ganzen Musikgeschichte."),
+      q("entchen", ["Alle meine Entchen", "Hänschen klein", "Bruder Jakob", "Morgen kommt der Weihnachtsmann"], "Eines der bekanntesten deutschen Kinderlieder – viele lernen es als erstes Lied auf der Blockflöte."),
+      q("haenschen", ["Hänschen klein", "Alle meine Entchen", "Fuchs, du hast die Gans gestohlen", "Ein Männlein steht im Walde"], "Der Text ist über 160 Jahre alt. Hänschen zieht in die weite Welt – und kommt am Ende wieder heim zur Mutter.")
+    ]
+  };
+  const at = ROUNDS.findIndex((r) => r.id === "kino");
+  ROUNDS.splice(at < 0 ? ROUNDS.length : at + 1, 0, hoeren);
+  // Familienrunde: the questions come from the editor (saved in this browser)
+  ROUNDS.push({
+    id: "familie", kind: "mix", def: false, title: "Familienrunde", sub: "Wie gut kennt ihr euch?",
+    colors: ["hibiskus", "safran"], img: "ill_familie",
+    saying: { sw: "Damu ni nzito kuliko maji.", de: "Blut ist dicker als Wasser." },
+    rules: [
+      "Kinderfotos und Fragen über eure eigene Familie – vorbereitet von der Spielleitung.",
+      "Bei Fotos wird das Bild immer schärfer: Wer zuerst richtig ruft, bekommt die meisten Meter.",
+      "Bei allen anderen Fragen geht es wie gewohnt: zeigen, tippen oder schätzen."
+    ],
+    get questions() { return window.__FAMQ || []; }
+  });
+})();
+
 </script>
 <script>
 "use strict";
@@ -1346,7 +1586,7 @@ const CAMPS = [
   { n: "Marangu Gate", a: 1870 }, { n: "Mandara Hut", a: 2700 }, { n: "Horombo Hut", a: 3720 },
   { n: "Kibo Hut", a: 4700 }, { n: "Gilman’s Point", a: 5685 }, { n: "Uhuru Peak", a: 5895 }
 ];
-const KIND_LABEL = { mc: "Vier Antworten", tf: "Wahr oder falsch", est: "Schätzfragen", zoom: "Bilderrätsel", final: "Finale mit Einsatz" };
+const KIND_LABEL = { mc: "Vier Antworten", tf: "Wahr oder falsch", est: "Schätzfragen", zoom: "Bilderrätsel", final: "Finale mit Einsatz", mix: "Fotos & Fragen" };
 const SAVE_KEY = "gipfelquiz.game.v2", SETUP_KEY = "gipfelquiz.setup.v2", SEEN_KEY = "gipfelquiz.seen.v1", PLAYER_KEY = "gipfelquiz.player.v1";
 
 /* ---------- Small helpers ---------- */
@@ -1355,6 +1595,8 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt = (n) => Math.round(n).toLocaleString("de-DE");
 const fmtNum = (n) => (Math.abs(n) < 100 && n % 1 ? n.toLocaleString("de-DE", { maximumFractionDigits: 1 }) : fmt(n));
+// estimates: a year like 1968 is written without the thousands point
+const fmtEst = (n, Q) => (Number.isInteger(n) && n >= 1000 && n <= 2999 && (!Q.u || /jahr/i.test(Q.u)) ? String(n) : fmtNum(n));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const round10 = (v) => Math.round(v / 10) * 10;
@@ -1487,6 +1729,9 @@ const Sound = (() => {
     if (i === 3 || i === 7) noise(t, 0.05, 0.05, "bandpass", 1800, 1.4, musicBus);
     noise(t, 0.035, i % 2 ? 0.05 : 0.025, "highpass", 7000, 0.7, musicBus);
     if (urgent) noise(t + EIGHTH / 2, 0.03, 0.04, "highpass", 8000, 0.7, musicBus);
+    // sleigh bells: it is the Christmas edition
+    noise(t, 0.09, i % 2 ? 0.02 : 0.034, "bandpass", 7400, 5, musicBus); noise(t + 0.012, 0.07, i % 2 ? 0.012 : 0.022, "bandpass", 9600, 6, musicBus);
+    if (i === 2 || i === 6) for (let k = 1; k < 4; k++) noise(t + k * EIGHTH / 4, 0.05, 0.018, "bandpass", 8200, 5, musicBus);
   }
   function schedule() { while (nextT < ctx.currentTime + 0.14) { playStep(step, nextT); nextT += EIGHTH; step = (step + 1) % 32; } }
   return {
@@ -1728,6 +1973,7 @@ function climberSVG(t, i, x, y) {
     <g class="balloon" opacity="0" transform="scale(.62)"><path d="M0 -112 C-34 -112 -40 -74 -24 -52 L-11 -34 L11 -34 L24 -52 C40 -74 34 -112 0 -112 Z" fill="${c}"/><path d="M0 -112 C-12 -100 -12 -54 -6 -34 M0 -112 C12 -100 12 -54 6 -34" stroke="rgba(13,19,48,.35)" stroke-width="4" fill="none"/><path d="M-11 -34 L-17 -20 M11 -34 L17 -20" stroke="${PAL.theluji}" stroke-width="2"/></g>
     <circle r="27" fill="${c}"/><circle r="23" fill="${PAL.usiku}"/>
     <image href="${avatarSrc(t)}" x="-23" y="-23" width="46" height="46" clip-path="url(#clipAv)" preserveAspectRatio="xMidYMid slice"/>
+    ${santaHatSVG()}
   </g>`;
 }
 function boardSVG(teams) {
@@ -1766,12 +2012,16 @@ function current() {
   const p = game.plan[game.r]; const R = roundById(p.round);
   let Q;
   if (p.round === "final") Q = game.tiebreak ? TIEBREAK : FINAL;
+  else if (p.round === "familie") Q = (game.fam || [])[p.qs[game.i]] || { k: "mc", q: "Diese Familienfrage fehlt leider.", o: ["–", "–", "–", "–"], f: "" };
   else Q = R.questions[p.qs[game.i]];
-  const kind = p.round === "final" ? (game.tiebreak ? "est" : "final") : R.kind;
+  const kind = p.round === "final" ? (game.tiebreak ? "est" : "final") : (Q && Q.k) || R.kind;
   return { p, R, Q, kind };
 }
-function roundPill(R, n) { return R.kind === "zoom" ? `${n} Bilder` : R.kind === "est" ? `${n} Schätzfragen` : R.kind === "tf" ? `${n} × Wahr/Falsch` : `${n} Fragen`; }
-function perRoundCount(R, per) { return Math.min(R.questions.length, per + (R.kind === "tf" ? 2 : R.kind === "zoom" ? 1 : 0)); }
+function roundPill(R, n) { return R.id === "hoeren" ? `${n} Melodien` : R.kind === "zoom" ? `${n} Bilder` : R.kind === "est" ? `${n} Schätzfragen` : R.kind === "tf" ? `${n} × Wahr/Falsch` : `${n} Fragen`; }
+function perRoundCount(R, per) {
+  if (R.id === "familie") return Math.min(R.questions.length, 20);
+  return Math.min(R.questions.length, per + (R.kind === "tf" ? 2 : R.kind === "zoom" || R.id === "hoeren" ? 1 : 0));
+}
 function calcUnit(q, live) { return clamp(round10((SUMMIT - BASE) / (Math.max(q, 1) * 0.72 * (live ? 1.25 : 1))), 50, 400); }
 function planStats(s) {
   let q = 0, sec = 0;
@@ -1785,11 +2035,12 @@ function planStats(s) {
   sec += 260;
   return { q, min: Math.max(10, Math.round(sec / 300) * 5), unit: calcUnit(q, s.mode === "live") };
 }
-function buildPlan(s) {
+function buildPlan(s, fam) {
   const seen = new Set(store.get(SEEN_KEY) || []);
   const plan = [];
   for (const R of ROUNDS) {
     if (!s.rounds.includes(R.id)) continue;
+    if (R.id === "familie") { if (fam && fam.length) plan.push({ round: "familie", qs: shuffle(fam.map((_, i) => i)) }); continue; }
     const n = perRoundCount(R, s.perRound);
     const idx = R.questions.map((_, i) => i);
     let pick = shuffle(idx.filter((i) => !seen.has(R.id + ":" + i)));
@@ -1798,9 +2049,9 @@ function buildPlan(s) {
   }
   plan.push({ round: "final", qs: [0] });
   // remember what was used so the next game brings fresh questions
-  const used = plan.flatMap((p) => p.qs.map((i) => p.round + ":" + i));
+  const used = plan.filter((p) => p.round !== "familie").flatMap((p) => p.qs.map((i) => p.round + ":" + i));
   const all = new Set([...seen, ...used]);
-  for (const R of ROUNDS) { const keys = R.questions.map((_, i) => R.id + ":" + i); if (keys.every((k) => all.has(k))) keys.forEach((k) => { if (!used.includes(k)) all.delete(k); }); }
+  for (const R of ROUNDS) { if (R.id === "familie") continue; const keys = R.questions.map((_, i) => R.id + ":" + i); if (keys.every((k) => all.has(k))) keys.forEach((k) => { if (!used.includes(k)) all.delete(k); }); }
   store.set(SEEN_KEY, [...all]);
   return plan;
 }
@@ -1828,7 +2079,7 @@ function topbar(showDots = true) {
   const n = p.qs.length;
   const dots = showDots && n > 1 ? `<div class="dots" aria-hidden="true">${p.qs.map((_, k) => `<i class="${k < game.i ? "done" : k === game.i ? "now" : ""}"></i>`).join("")}</div>` : "";
   const rk = rankMap(); const tied = allTied();
-  const ts = game.teams.map((t) => `<div class="ts" id="ts-${t.id}" style="--tc:${teamColor(t)};--p:${altPct(t.score)}%"><i class="rk ${rk[t.id] === 1 ? "first" : ""} ${tied ? "hide" : ""}">${rk[t.id]}</i><img src="${avatarSrc(t)}" alt=""><span><b>${esc(t.name)}</b><em>${fmt(t.score)} m</em></span></div>`).join("");
+  const ts = game.teams.map((t) => `<div class="ts" id="ts-${t.id}" style="--tc:${teamColor(t)};--p:${altPct(t.score)}%"><i class="rk ${rk[t.id] === 1 ? "first" : ""} ${tied ? "hide" : ""}">${rk[t.id]}</i><span class="av"><img src="${avatarSrc(t)}" alt="">${hatHTML}</span><span><b>${esc(t.name)}</b><em>${fmt(t.score)} m</em></span></div>`).join("");
   return `<header class="topbar">
     <div class="round-badge"><span class="sw" style="${roundStyle(R)}"></span><span><b>${esc(R.title)}</b><br><small>Runde ${game.r + 1} von ${game.plan.length}</small></span>${dots}</div>
     <div class="teamstrip">${ts}</div>${ctrls()}
@@ -1851,6 +2102,7 @@ function renderView() {
   if (view === "setup") return viewSetup();
   if (!game) { view = "title"; return viewTitle(); }
   switch (game.phase) {
+    case "opening": return viewOpening();
     case "intro": return viewIntro();
     case "wager": return viewWager();
     case "question": return viewQuestion();
@@ -1893,7 +2145,7 @@ function viewTitle() {
 function teamCard(t, i) {
   const a = animal(t.animal);
   return `<div class="tcard" style="--tc:${a.color}">
-    <button class="tcard-av" data-act="animal" data-i="${i}" aria-label="Tier von Team ${i + 1} wechseln" title="Tier wechseln"><img src="${avatarSrc(t)}" alt=""><span class="swap">${I.swap}</span></button>
+    <button class="tcard-av" data-act="animal" data-i="${i}" aria-label="Tier von Team ${i + 1} wechseln" title="Tier wechseln"><img src="${avatarSrc(t)}" alt="">${hatHTML}<span class="swap">${I.swap}</span></button>
     <div class="tcard-fields">
       <input class="tname" id="tname-${i}" data-i="${i}" data-field="name" value="${esc(t.name)}" maxlength="18" aria-label="Name von Team ${i + 1}" autocomplete="off">
       <span class="tcard-sub">${esc(a.de)} · ${ROUTES[i]}-Route <span class="devchip" id="dev-${t.id}"></span></span>
@@ -1904,7 +2156,7 @@ function teamCard(t, i) {
 function viewSetup() {
   setScene("dim");
   const st = planStats(setup);
-  const rows = ROUNDS.map((R) => {
+  const rows = ROUNDS.filter((R) => R.id !== "familie").map((R) => {
     const on = setup.rounds.includes(R.id); const [c1, c2] = roundColors(R);
     return `<button class="rrow-set" data-act="toggleRound" data-id="${R.id}" aria-pressed="${on}"><span class="chk">${I.check}</span><span class="swatch" style="background-color:${c1};background-image:${kangaPattern(c1, c2)}"></span><span><b>${esc(R.title)}</b><span class="s">${esc(R.sub)}</span></span><span class="kind">${roundPill(R, perRoundCount(R, setup.perRound))}</span></button>`;
   }).join("");
@@ -1924,8 +2176,10 @@ function viewSetup() {
         <p class="hint">Bei 12 Leuten passen 4 Teams à 3 – am besten Jung und Alt gemischt. Tippt auf ein Tier, um es zu tauschen.</p>
         <div class="team-cards">${setup.teams.map(teamCard).join("")}</div>
         ${setup.mode === "live" ? liveBoxHTML() : ""}
+        <div class="opts showopts">${showOptsHTML()}</div>
       </div>
       <div class="panel">
+        ${famCardHTML()}
         <h3>Route</h3>
         <div class="round-list">${rows}</div>
         <div class="opts">
@@ -2035,11 +2289,12 @@ function viewQuestion() {
   const pic = imgSrc(Q.img);
   let main;
   if (kind === "zoom") {
-    main = `<div class="qmain zoom"><div class="zoomframe" id="zframe"><img id="zimg" src="${pic}" alt="Bildausschnitt"><span class="zlens" id="zlens"></span></div>
+    main = `<div class="qmain zoom"><div class="zoomframe ${Q.px ? "px" : ""}" id="zframe">${Q.px ? `<canvas id="zcv" aria-label="Foto, das immer schärfer wird"></canvas>` : ""}<img id="zimg" src="${pic}" alt="Bildausschnitt"><span class="zlens" id="zlens"></span></div>
       <div class="qcol"><div class="qhead"><div><p class="qkicker">${kicker}</p><h2 class="qtext">${esc(Q.q)}</h2></div>${timerHTML(total)}</div>${tilesHTML(kind, Q, cur)}</div></div>`;
   } else {
-    const unit = kind === "est" ? `<span class="qunit">Antwort in ${esc(Q.u)}</span>` : "";
-    main = `<div class="qmain ${pic ? "has-img" : ""}">${pic ? `<figure class="qimg" id="qimg"><img src="${pic}" alt="" style="${posOf(Q.img)}"></figure>` : ""}
+    const unit = kind === "est" ? `<span class="qunit">${Q.u ? `Antwort in ${esc(Q.u)}` : "Antwort als Zahl"}</span>` : "";
+    const fig = Q.mel ? melodyFigureHTML() : pic ? `<figure class="qimg" id="qimg"><img src="${pic}" alt="" style="${posOf(Q.img)}"></figure>` : "";
+    main = `<div class="qmain ${fig ? "has-img" : ""}">${fig}
       <div class="qcol"><div class="qhead"><div><p class="qkicker">${kicker}</p><h2 class="qtext">${esc(Q.q)}</h2>${unit}</div>${timerHTML(total)}</div>${tilesHTML(kind, Q, cur)}${kind === "est" ? `<div id="estline"></div>` : ""}</div></div>`;
   }
   mount(`<section class="screen q q-${kind}">${topbar(true)}${main}<div class="qfoot" id="qfoot"></div></section>`);
@@ -2051,6 +2306,7 @@ function viewQuestion() {
   renderFoot();
   const go = () => {
     startTimer(cur.remaining ?? total, total, kind);
+    if (Q.mel) playMelodyQ(Q);
     if (modalOpen && timer && timer.running) { togglePause(); const m = $("#modal"); if (m) m.dataset.resume = "1"; }
     if (game.mode === "live" && activeTeams().every(answered)) stopTimeEarly();
   };
@@ -2063,6 +2319,7 @@ function setupZoom(Q) {
   applyZoom(game.cur.stage === "run" ? (game.cur.remaining ?? 30) / 30 : 0, Q);
 }
 function applyZoom(remainingFrac, Q) {
+  if (Q.px) return applyPixel(remainingFrac, Q);
   const im = $("#zimg"); if (!im) return;
   const Z = Q.z || 6;
   const prog = clamp((1 - remainingFrac) / 0.85, 0, 1);
@@ -2269,7 +2526,7 @@ async function reveal() {
   cur.stage = "revealing";
   $("#revealbtn")?.setAttribute("disabled", "");
   finishTimerVisual();
-  if (kind === "zoom") { const im = $("#zimg"); if (im) { im.style.transition = "transform 1.1s cubic-bezier(.2,.8,.2,1)"; im.style.transform = "translate(0%, 0%) scale(1)"; } const l = $("#zlens"); if (l) l.textContent = "Ganzes Bild"; }
+  if (kind === "zoom") { const Qz = current().Q; if (Qz.px) applyPixel(0, Qz); const im = $("#zimg"); if (im) { im.style.transition = "transform 1.1s cubic-bezier(.2,.8,.2,1)"; im.style.transform = "translate(0%, 0%) scale(1)"; } const l = $("#zlens"); if (l) l.textContent = "Ganzes Bild"; }
   const prevLeader = leaderId();
   await revealSuspense(kind);
   if (game.cur !== cur) return;
@@ -2287,7 +2544,8 @@ function renderRevealed(animate) {
   paintPicks();
   const tiles = $("#tiles");
   if (tiles) { tiles.classList.add("revealed"); const ct = $("#tile-" + cur.correct); if (ct) { ct.classList.add("correct"); if (!$(".mark", ct)) ct.insertAdjacentHTML("beforeend", `<span class="mark">${I.check}</span>`); } }
-  if (kind === "zoom") { const im = $("#zimg"); if (im && !animate) im.style.transform = "translate(0%, 0%) scale(1)"; const l = $("#zlens"); if (l) l.textContent = "Ganzes Bild"; }
+  if (kind === "zoom") { if (Q.px) applyPixel(0, Q); const im = $("#zimg"); if (im && !animate) im.style.transform = "translate(0%, 0%) scale(1)"; const l = $("#zlens"); if (l) l.textContent = "Ganzes Bild"; }
+  if (Q.mel && animate) { const tk = renderToken; setTimeout(() => { if (tk === renderToken) playMelodyQ(Q); }, 1700); }
   if (kind === "est") renderEstLine(Q);
   if (Q.ri && IMG[Q.ri]) {
     const fig = $("#qimg");
@@ -2303,12 +2561,12 @@ function renderRevealed(animate) {
     let txt, cls;
     if (kind === "final") { const w = game.wagers?.[t.id] ?? 0; txt = d > 0 ? `+${fmt(d)} m` : d < 0 ? `−${fmt(-d)} m` : w ? "0 m" : "0 m"; cls = d > 0 ? "good" : d < 0 ? "neg" : "bad"; }
     else { txt = d > 0 ? `+${fmt(d)} m` : "0 m"; cls = d > 0 ? "good" : "bad"; }
-    if (kind === "est") { const v = parseNum(cur.est[t.id]); if (Number.isFinite(v)) txt += ` · ${fmtNum(v)} ${Q.u}`; }
+    if (kind === "est") { const v = parseNum(cur.est[t.id]); if (Number.isFinite(v)) txt += ` · ${fmtEst(v, Q)}${Q.u ? " " + Q.u : ""}`; }
     return `<span class="rchip" data-team="${t.id}" style="--tc:${teamColor(t)};--n:${n}"><img src="${avatarSrc(t)}" alt=""><span>${esc(t.name)}</span><b class="res ${cls}">${txt}</b></span>`;
   }).join("");
   const isLastQ = game.i >= current().p.qs.length - 1;
   const nextLabel = game.phase === "question" && current().p.round === "final" ? (game.tiebreak ? "Zur Siegerehrung" : "Zum Gipfel-Höhenprofil") : isLastQ ? "Zum Höhenprofil" : "Nächste Frage";
-  const answerLine = kind === "est" ? `Richtig: <b>${fmtNum(Q.a)} ${esc(Q.u)}</b>. ` : "";
+  const answerLine = kind === "est" ? `Richtig: <b>${fmtEst(Q.a, Q)}${Q.u ? " " + esc(Q.u) : ""}</b>. ` : "";
   const foot = $("#qfoot");
   if (foot) foot.innerHTML = `<div class="fact"><span class="bulb">${I.bulb}</span>
       <div><p class="label">Wusstest du?</p><p class="t">${answerLine}${esc(Q.f)}</p><div class="results" style="margin-top:.6rem">${chips}</div></div>
@@ -2330,8 +2588,8 @@ function renderEstLine(Q) {
   for (const x of sorted) { x.p = Math.max(pos(x.v), prev + 9); prev = x.p; }
   const over = prev - 100; if (over > 0) sorted.forEach((x) => (x.p -= over * (x.p / (prev || 1))));
   box.innerHTML = `<div class="estline"><div class="axis"></div>
-    ${sorted.map((x, n) => `<div class="pin ${gains[x.t.id] > 0 ? "win" : ""}" data-team="${x.t.id}" style="left:${clamp(x.p, 3, 97)}%;--tc:${teamColor(x.t)};--n:${n}"><img src="${avatarSrc(x.t)}" alt=""><span>${fmtNum(x.v)}</span></div>`).join("")}
-    <div class="truth" style="left:${clamp(pos(Q.a), 4, 96)}%"><b>${fmtNum(Q.a)} ${esc(Q.u)}</b></div></div>`;
+    ${sorted.map((x, n) => `<div class="pin ${gains[x.t.id] > 0 ? "win" : ""}" data-team="${x.t.id}" style="left:${clamp(x.p, 3, 97)}%;--tc:${teamColor(x.t)};--n:${n}"><img src="${avatarSrc(x.t)}" alt=""><span>${fmtEst(x.v, Q)}</span></div>`).join("")}
+    <div class="truth" style="left:${clamp(pos(Q.a), 4, 96)}%"><b>${fmtEst(Q.a, Q)}${Q.u ? " " + esc(Q.u) : ""}</b></div></div>`;
 }
 function nextStep() {
   const p = game.plan[game.r];
@@ -2356,13 +2614,16 @@ function viewBoard() {
     const d = t.score - (prev[t.id] ?? BASE);
     const nextCamp = CAMPS.find((c) => c.a > t.score);
     const camp = t.score > SUMMIT ? "Über dem Gipfel – im Ballon!" : t.score === SUMMIT ? "Auf dem Gipfel!" : `noch ${fmt(nextCamp.a - t.score)} m bis ${nextCamp.n}`;
-    return `<div class="rrow ${rank === 1 ? "first" : ""}" data-team="${t.id}" style="--tc:${teamColor(t)};--n:${n}"><span class="pos">${rank}</span><img src="${avatarSrc(t)}" alt=""><span class="nm"><b>${esc(t.name)}</b><span>${esc(t.members || animal(t.animal).de)} · ${esc(camp)}</span></span><span class="alt"><b data-count="${t.score}" data-from="${prev[t.id] ?? BASE}">${fmt(prev[t.id] ?? BASE)} m</b><span class="${d > 0 ? "" : d < 0 ? "neg" : "zero"}">${d > 0 ? "+" + fmt(d) : d < 0 ? "−" + fmt(-d) : "±0"} m</span></span></div>`;
+    return `<div class="rrow ${rank === 1 ? "first" : ""}" data-team="${t.id}" style="--tc:${teamColor(t)};--n:${n}"><span class="pos">${rank}</span><span class="av"><img src="${avatarSrc(t)}" alt="">${hatHTML}</span><span class="nm"><b>${esc(t.name)}</b><span>${esc(t.members || animal(t.animal).de)} · ${esc(camp)}</span></span><span class="alt"><b data-count="${t.score}" data-from="${prev[t.id] ?? BASE}">${fmt(prev[t.id] ?? BASE)} m</b><span class="${d > 0 ? "" : d < 0 ? "neg" : "zero"}">${d > 0 ? "+" + fmt(d) : d < 0 ? "−" + fmt(-d) : "±0"} m</span></span></div>`;
   }).join("");
   const nextP = game.plan[game.r + 1];
   let btn;
   if (isFinal) {
     const top = list.filter((x) => x.rank === 1);
     btn = top.length > 1 ? `<button class="btn primary big" data-act="tiebreak" data-primary>Gleichstand! Stechfrage ${I.arrow}</button>` : `<button class="btn primary big" data-act="podium" data-primary>Zur Siegerehrung ${I.arrow}</button>`;
+  } else if (wheelAvailable()) {
+    const wt = wheelTeam();
+    btn = `<button class="btn primary big" data-act="wheel" data-primary>${I.wheel} Glücksrad für ${esc(wt.name)}!</button><button class="btn" data-act="nextRound">${nextP.round === "final" ? "Zum Finale" : "Nächste Runde"} ${I.arrow}</button>`;
   } else btn = `<button class="btn primary big" data-act="nextRound" data-primary>${nextP.round === "final" ? "Zum Finale" : "Nächste Runde: " + esc(roundById(nextP.round).title)} ${I.arrow}</button>`;
   const title = isFinal ? "Endstand am Berg" : `Höhenprofil nach Runde ${game.r + 1}`;
   const leader = list[0];
@@ -2378,7 +2639,7 @@ function animateClimb(prev) {
   const n = game.teams.length;
   const items = game.teams.map((t, i) => ({ t, i, pts: routePts(i, n), from: prev[t.id] ?? BASE, to: t.score, g: $("#cl-" + t.id), tr: $("#tr-" + t.id) }));
   const crossed = [];
-  for (const it of items) for (const c of CAMPS.slice(1)) if (it.from < c.a && it.to >= c.a) crossed.push({ t: it.t, c });
+  for (const it of items) { const top = CAMPS.slice(1).filter((c) => it.from < c.a && it.to >= c.a).pop(); if (top) crossed.push({ t: it.t, c: top }); }
   const dur = reduced ? 1 : 2600, t0 = performance.now() + 450;
   const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
   const counters = $$(".rrow .alt b[data-count]");
@@ -2490,11 +2751,12 @@ function doDraw() {
    ===================================================================== */
 function startGame() {
   saveSetup();
-  const plan = buildPlan(setup);
+  const fam = setup.rounds.includes("familie") ? famBuild() : [];
+  const plan = buildPlan(setup, fam);
   const qCount = plan.filter((p) => p.round !== "final").reduce((s, p) => s + p.qs.length, 0);
   game = {
-    v: 2, id: randomCode() + Date.now().toString(36).slice(-4), mode: setup.mode === "live" ? "live" : "screen", startedAt: Date.now(), unit: calcUnit(qCount, setup.mode === "live"), plan, r: 0, i: 0, phase: "intro", cur: null, wagers: null, wagerLocked: null, tiebreak: null,
-    settings: { timer: setup.timer },
+    v: 4, id: randomCode() + Date.now().toString(36).slice(-4), mode: setup.mode === "live" ? "live" : "screen", startedAt: Date.now(), unit: calcUnit(qCount, setup.mode === "live"), plan, r: 0, i: 0, phase: setup.opening !== false ? "opening" : "intro", cur: null, wagers: null, wagerLocked: null, tiebreak: null,
+    settings: { timer: setup.timer }, fam,
     teams: setup.teams.map((t) => ({ id: t.id, animal: t.animal, name: (t.name || animal(t.animal).name).trim(), members: (t.members || "").trim(), score: BASE, joker: true })),
     prevScores: null
   };
@@ -2718,8 +2980,15 @@ function hostState() {
       ans: activeTeams().filter(answered).map((t) => t.id), act: activeTeams().map((t) => t.id) };
     q.rd = cur.started || cur.stage !== "run" ? 1 : 0;
     if (cur.stage === "revealed") q.rev = { c: cur.correct ?? null, g: cur.gains || {}, p: cur.picks, e: kind === "est" ? cur.est : null };
+    if (p.round === "familie") {
+      // family questions exist only on this device: send the text along (the answer only after the reveal)
+      const { Q } = current();
+      q.cq = { q: String(Q.q || "").slice(0, 200), o: Array.isArray(Q.o) ? Q.o.map((x) => String(x).slice(0, 60)) : null, u: String(Q.u || "").slice(0, 24), f: cur.stage === "revealed" ? String(Q.f || "").slice(0, 160) : "", a: cur.stage === "revealed" && kind === "est" ? Q.a : null };
+    }
     st.q = q;
   }
+  if (game.phase === "opening") st.op = game.opTeam || "";
+  if (game.phase === "board" && game.wheelOpen) st.wh = { t: game.wheelOpen.team, s: game.wheelOpen.stage, r: game.wheelOpen.stage === "done" ? game.wheelOpen.res : "" };
   if (game.phase === "wager") st.w = { opts: wagerSteps(), set: Object.keys(game.wagerLocked || {}) };
   if (game.phase === "podium" || game.phase === "awards") {
     st.cd = game.cerDone ? 1 : 0;
@@ -2867,10 +3136,12 @@ function playerPresence() {
   const pres = { role: "player", code: P.code || "", team: P.team || "", name: String(P.name || "").slice(0, 24) };
   if (PS.ans) pres.ans = PS.ans;
   if (PS.wg) pres.wg = PS.wg;
+  if (PS.whs) pres.whs = PS.whs;
   Net.setPresence(pres);
 }
 function localQuestion(q) {
   if (!q) return null;
+  if (q.cq) return { q: q.cq.q, o: q.cq.o || [], u: q.cq.u, f: q.cq.f, a: q.cq.a };
   if (q.ri === "final") return q.tb ? TIEBREAK : FINAL;
   const R = ROUNDS.find((r) => r.id === q.ri); return R ? R.questions[q.qi] : null;
 }
@@ -2880,7 +3151,7 @@ function playerKey() {
   if (!h) return `search:${liveHosts().map((x) => x.presence.code).join(",")}:${Date.now() - PS.since > 6000}:${Net.status}`;
   const st = h.presence.st || {}; const q = st.q || {};
   return [h.peer, P.team, JSON.stringify(h.presence.teams), st.ph, st.r, q.id, q.sg, (q.ans || []).includes(P.team), PS.ans && PS.ans.id, PS.joker,
-    st.ph === "wager" ? (st.w && st.w.set || []).includes(P.team) + ":" + (PS.wg && PS.wg.gid) : "", st.ph === "board" || st.ph === "podium" || st.ph === "awards" || q.sg === "revealed" ? JSON.stringify(st.sc) : "", (st.jk || []).includes(P.team), q.rd, st.cd, st.aw ? 1 : 0].join("|");
+    st.ph === "wager" ? (st.w && st.w.set || []).includes(P.team) + ":" + (PS.wg && PS.wg.gid) : "", st.ph === "board" || st.ph === "podium" || st.ph === "awards" || q.sg === "revealed" ? JSON.stringify(st.sc) : "", (st.jk || []).includes(P.team), q.rd, st.cd, st.aw ? 1 : 0, st.op, st.wh ? st.wh.t + st.wh.s + st.wh.r : "", PS.whs, q.cq ? q.cq.f : ""].join("|");
 }
 function playerUpdate() {
   if (view !== "player") return;
@@ -2912,10 +3183,18 @@ function viewPlayer() {
   playerPresence();
   const st = h.presence.st || { ph: "lobby" }; const team = teamOf(h);
   const sc = st.sc || {}; const my = sc[P.team];
-  const head = `<header class="phead" style="--tc:${animal(team.a).color}"><img src="${avatarSrc({ animal: team.a })}" alt=""><span><b>${esc(team.n)}</b><em>${my !== undefined ? `${fmt(my)} m · Platz ${rankIn(sc, P.team)}` : "Seilschaft"}</em></span>${st.ph === "lobby" ? `<button class="linkbtn" data-act="changeTeam">Team wechseln</button>` : ""}</header>`;
+  const head = `<header class="phead" style="--tc:${animal(team.a).color}"><span class="av"><img src="${avatarSrc({ animal: team.a })}" alt="">${hatHTML}</span><span><b>${esc(team.n)}</b><em>${my !== undefined ? `${fmt(my)} m · Platz ${rankIn(sc, P.team)}` : "Seilschaft"}</em></span>${st.ph === "lobby" ? `<button class="linkbtn" data-act="changeTeam">Team wechseln</button>` : ""}</header>`;
   let body = "";
   if (st.ph === "lobby") {
     body = `<div class="pmsg"><div class="pcheck">${I.check}</div><div class="pbig">Ihr seid dabei!</div><p>Gleich startet die Spielleitung das Quiz. Die Fragen erscheinen auf dem Fernseher, getippt wird hier.</p></div>`;
+  } else if (st.ph === "opening") {
+    body = st.op === P.team ? `<div class="pmsg pwin pop"><span class="pop-av" style="--tc:${animal(team.a).color}"><img src="${avatarSrc({ animal: team.a })}" alt="">${hatHTML}</span><div class="pbig">Das seid ihr!</div><p>Jubelt – ihr werdet gerade am Fernseher vorgestellt!</p></div>`
+      : `<div class="pmsg"><div class="pdrum" aria-hidden="true">${I.spark}</div><div class="pbig">Showtime!</div><p>Die Seilschaften werden vorgestellt – gleich seid ihr dran.</p></div>`;
+  } else if (st.ph === "board" && st.wh) {
+    const tm = h.presence.teams.find((x) => x.id === st.wh.t) || { n: "?", a: "simba" }; const mine = st.wh.t === P.team;
+    const res = st.wh.r ? WHEEL.find((w) => w.id === st.wh.r) : null;
+    body = st.wh.s === "ready" && mine ? `<div class="pmsg pwheel">${I.wheel}<div class="pbig">Ihr dürft drehen!</div><p>Das Glücksrad gibt euch eine zweite Chance.</p><button class="btn primary big pfull" data-act="pSpin" ${PS.whs ? "disabled" : ""}>${PS.whs ? "Gleich dreht es sich …" : "Glücksrad drehen!"}</button></div>`
+      : `<div class="pmsg pwheel">${I.wheel}<div class="pbig">${res ? esc(res.t) : "Das Glücksrad dreht sich …"}</div><p>${res ? "Schaut auf den Fernseher!" : `für ${esc(tm.n)}`}</p></div>`;
   } else if (st.ph === "intro") {
     const R = roundById(st.ri) || { title: "", sub: "", colors: ["safran", "udongo"] };
     body = `<div class="pkanga" style="${roundStyle(R)}"><div class="pkanga-in"><p class="intro-num">${st.ri === "final" ? "Finale" : `Runde ${st.r} von ${st.rof}`}</p><h2>${esc(R.title)}</h2><p>${esc(R.sub || "")}</p></div></div><p class="pnote">Schaut auf den Fernseher – gleich geht’s los.</p>`;
@@ -2950,7 +3229,7 @@ function playerQuestionHTML(st, q) {
     const g = (q.rev.g && q.rev.g[P.team]) || 0;
     const ours = kind === "est" ? (q.rev.e && q.rev.e[P.team]) : (q.rev.p && q.rev.p[P.team]);
     const none = ours === undefined || ours === null || ours === "";
-    const right = kind === "est" ? `${fmtNum(Q.a)} ${Q.u}` : labelText(q.rev.c);
+    const right = kind === "est" ? `${fmtEst(Q.a, Q)}${Q.u ? " " + Q.u : ""}` : labelText(q.rev.c);
     const title = g > 0 ? "Richtig!" : g < 0 ? "Leider falsch" : none ? "Keine Antwort" : kind === "est" ? "Nicht am nächsten dran" : "Leider falsch";
     return `<div class="pres ${g > 0 ? "good" : g < 0 ? "neg" : "bad"}"><div class="pbig">${title}</div><div class="pgain">${g > 0 ? "+" : g < 0 ? "−" : ""}${fmt(Math.abs(g))} m</div>
       <p>Richtig: <b>${esc(right)}</b>${kind === "est" && !none ? `<br>Ihr: ${esc(ours)} ${esc(Q.u)}` : ""}</p></div><p class="pnote">${esc(Q.f)}</p>`;
@@ -2971,7 +3250,7 @@ function playerQuestionHTML(st, q) {
     const inner = Q.flags ? `<span class="tile-flag">${flagSVG(l)}</span>` : `<span class="tile-text">${esc(l)}</span>`;
     return `<button class="tile ptile k${kk}" data-act="pAnswer" data-k="${k}" style="--n:${k}"><span class="tile-num">${num}</span>${inner}</button>`;
   }).join("");
-  return `${timerBar}${head}${kind === "zoom" ? `<p class="pnote">Schaut genau aufs Bild am Fernseher!</p>` : ""}${jok}<div class="ptiles ${kind === "tf" ? "tf" : ""}">${btns}</div>`;
+  return `${timerBar}${head}${kind === "zoom" ? `<p class="pnote">Schaut genau aufs Bild am Fernseher!</p>` : Q.mel ? `<p class="pnote">${I.note} Hört genau hin – die Spieluhr spielt am Fernseher.</p>` : ""}${jok}<div class="ptiles ${kind === "tf" ? "tf" : ""}">${btns}</div>`;
 }
 function viewSearch() {
   const hs = liveHosts(); const waited = Date.now() - PS.since > 6000;
@@ -3326,7 +3605,7 @@ const FX = (() => {
     el.remove();
   }
   function pulse(el, color) { if (!el || reduced) return; el.animate([{ transform: "scale(1)", filter: "brightness(1)" }, { transform: "scale(1.12)", filter: "brightness(1.6)" }, { transform: "scale(1)", filter: "brightness(1)" }], { duration: 520, easing: "cubic-bezier(.2,.9,.3,1.3)" }); ringEl(el, color || PAL.good, 60); }
-  function clear() { $$(".callout, .flytext, .qbig, .roundslam, .cdim").forEach((e) => e.remove()); P.length = 0; }
+  function clear() { $$(".callout, .flytext, .qbig, .roundslam, .cdim, .wheelov, .mnote").forEach((e) => e.remove()); P.length = 0; }
   return { burst, burstEl, ring, ringEl, firework, fireworksShow, shake, flash, callout, flyText, wipe, pulse, clear, mid };
 })();
 
@@ -3379,7 +3658,7 @@ const AWARDS = [
   { t: "Blitzmerker", icon: "bolt", d: (s) => `${s.fast}× am schnellsten richtig`, v: (s) => s.fast },
   { t: "Serienkletterer", icon: "fire", d: (s) => `${s.best} richtige Antworten am Stück`, v: (s) => (s.best >= 3 ? s.best : 0) },
   { t: "Schätzmeister", icon: "target", d: (s) => `${s.est}× am nächsten dran`, v: (s) => s.est },
-  { t: "Adlerauge", icon: "eye", d: (s) => `${fmt(s.zoom)} m in der Zoom-Safari`, v: (s) => s.zoom },
+  { t: "Adlerauge", icon: "eye", d: (s) => `${fmt(s.zoom)} m bei den Bilderrätseln`, v: (s) => s.zoom },
   { t: "Rückenwind-Profi", icon: "wind", d: () => "Den Joker genau richtig eingesetzt", v: (s) => s.jok },
   { t: "Comeback des Abends", icon: "up", d: (s) => `${s.cb} ${s.cb === 1 ? "Platz" : "Plätze"} nach oben geklettert`, v: (s) => s.cb || 0 },
   { t: "Raketenstart", icon: "rocket", d: (s) => `+${fmt(s.big)} m mit einer einzigen Antwort`, v: (s) => s.big },
@@ -3432,10 +3711,14 @@ function questionIntro(start) {
   document.body.appendChild(big);
   SFX.impact(); FX.shake(5, 300);
   const readMs = kind === "zoom" ? 1700 : kind === "final" ? 3800 : clamp(1700 + Q.q.length * 24, 2200, 4200);
+  // the moderator voice reads the question; the answers wait until it is done
+  const spoken = Q.mel ? `Frage ${game.i + 1}. Hört gut zu: Welche Melodie spielt die Spieluhr?` : p.round === "final" ? (game.tiebreak ? `Stechfrage! ${Q.q}` : `Die Finalfrage: ${Q.q}`) : `Frage ${game.i + 1}. ${Q.q}`;
+  const voiced = Voice.on; const barMs = voiced ? clamp(1100 + spoken.length * 66, readMs, 14000) : readMs;
   big.animate([{ opacity: 0, transform: "translate(-50%, -50%) scale(.8)" }, { opacity: 1, transform: "translate(-50%, -50%) scale(1)" }], { duration: 380, easing: "cubic-bezier(.2,.9,.3,1.25)", fill: "forwards" });
-  $(".qbig-bar i", big).animate([{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }], { duration: readMs, easing: "linear", fill: "forwards" });
+  $(".qbig-bar i", big).animate([{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }], { duration: barMs, easing: "linear", fill: "forwards" });
   const token = renderToken;
-  setTimeout(() => {
+  const words = voiced ? say(spoken) : Promise.resolve();
+  Promise.all([sleep(readMs), Promise.race([words, sleep(15000)])]).then(() => {
     if (token !== renderToken) { big.remove(); return; }
     big.animate([{ opacity: 1, transform: "translate(-50%, -50%) scale(1)" }, { opacity: 0, transform: "translate(-50%, -64%) scale(.7)" }], { duration: 320, easing: "ease-in", fill: "forwards" }).onfinish = () => big.remove();
     scr.classList.remove("prep");
@@ -3448,7 +3731,7 @@ function questionIntro(start) {
     $$(".timer, .qfoot", scr).forEach((el) => el.animate([{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "none" }], { duration: 420, delay: 380, easing: "cubic-bezier(.2,.9,.3,1.4)", fill: "backwards" }));
     SFX.go();
     start();
-  }, readMs);
+  });
 }
 
 /* ---------- Reveal: suspense, the big moment, points flying to the teams ---------- */
@@ -3467,6 +3750,13 @@ async function revealFX(kind, gains, prevLeader, info) {
   if (ct && kind !== "est") { FX.flash("#fff", 300, 0.32); FX.burstEl(ct, { n: 90, speed: 12 }); FX.ringEl(ct, "#fff"); FX.shake(9, 380); SFX.stamp(); if (!$(".stamp", ct)) ct.insertAdjacentHTML("beforeend", `<span class="stamp">Richtig!</span>`); }
   if (kind === "est") { const win = $(".estline .pin.win"); if (win) setTimeout(() => { if (alive()) { FX.burstEl(win, { n: 60, speed: 9 }); SFX.stamp(); } }, 1250); }
   $$("#tiles .tile:not(.correct)").forEach((el, i) => setTimeout(() => { if (alive() && i === 0) SFX.thud(); }, 260));
+  if (Voice.on) {
+    const { Q } = current(); let line = "";
+    if (kind === "tf") line = cur.correct === 0 ? "Das ist wahr!" : "Das ist falsch!";
+    else if (kind === "est") line = `Richtig ist: ${String(Q.a).replace(".", ",")}${Q.u ? " " + Q.u : ""}.`;
+    else { const l = optLabels(kind, Q, cur)[cur.correct]; line = `Richtig ist: ${Q.flags ? FLAG_NAMES[l] || l : l}!`; }
+    setTimeout(() => { if (alive()) say(line); }, kind === "est" ? 900 : 350);
+  }
   await sleep(kind === "est" ? 1500 : 650); if (!alive()) return;
   const teams = activeTeams(); const n = teams.length;
   const right = info.correct;
@@ -3489,7 +3779,7 @@ async function revealFX(kind, gains, prevLeader, info) {
   const hot = teams.filter((t) => (gains[t.id] || 0) > 0 && MILESTONES.includes(statOf(t.id).streak)).sort((a, b) => statOf(b.id).streak - statOf(a.id).streak)[0];
   if (hot) { if (!(await FX.callout(`${statOf(hot.id).streak}er-Serie!`, { kicker: hot.name, sub: "brennt gerade richtig!", cls: "co-fire", sound: SFX.streak }))) return; }
   const now = leaderId();
-  if (prevLeader && now && prevLeader !== now) await FX.callout("Führungswechsel!", { kicker: teamById(now).name, sub: "übernimmt die Spitze", sound: SFX.sting, cls: "co-gold" });
+  if (prevLeader && now && prevLeader !== now) { say(`${teamById(now).name} übernimmt die Führung!`); await FX.callout("Führungswechsel!", { kicker: teamById(now).name, sub: "übernimmt die Spitze", sound: SFX.sting, cls: "co-gold" }); }
 }
 
 /* ---------- Round intro: the big title slam ---------- */
@@ -3502,6 +3792,7 @@ function introFX(R, isFinal) {
   document.body.appendChild(big);
   at(d, () => SFX.whip());
   at(d + 300, () => { SFX.boom(); FX.shake(isFinal ? 18 : 12, 480); FX.flash(isFinal ? "#FF6A3C" : "#FFF3D6", 320, 0.35); });
+  at(d + 700, () => say(isFinal ? "Das große Finale: der Gipfelsturm!" : `Runde ${game.r + 1}: ${R.title}! ${/[.!?]$/.test(R.sub) ? R.sub : R.sub + "."}`));
   const bl = (v) => (lowFX() ? {} : { filter: `blur(${v}px)` });
   big.animate([
     { transform: "translate(-50%, -50%) scale(3)", opacity: 0, ...bl(16) },
@@ -3577,6 +3868,11 @@ function boardFX(prev) {
     });
     if (rows.some((r) => $(".delta", r))) SFX.whip();
     const p = game.plan[game.r];
+    if (list.length) {
+      const top = list.filter((x) => x.rank === 1);
+      say(p.round === "final" ? (top.length > 1 ? "Endstand: Gleichstand an der Spitze!" : `Endstand am Berg! ${top[0].t.name} steht ganz oben.`)
+        : top.length > 1 ? `Nach Runde ${game.r + 1} liegen ${top.map((x) => x.t.name).join(" und ")} gemeinsam vorne.` : `Nach Runde ${game.r + 1} führt ${top[0].t.name} mit ${spokenM(top[0].t.score)}.`);
+    }
     if (p.round === "final") { await FX.callout(lid ? "Endstand!" : "Gleichstand!", { kicker: lid ? `${teamById(lid).name} ganz oben` : "an der Spitze", cls: "co-gold", sound: SFX.sting }); }
     else if (lid && before && before !== lid) await FX.callout("Neue Führung!", { kicker: teamById(lid).name, sub: "klettert an die Spitze", sound: SFX.sting, cls: "co-gold" });
     else if (list.length > 1 && list[0].t.score - list[1].t.score <= game.unit) await FX.callout("Kopf-an-Kopf!", { sub: `${list[0].t.name} und ${list[1].t.name} trennen nur ${fmt(list[0].t.score - list[1].t.score)} m`, sound: SFX.sting });
@@ -3592,7 +3888,7 @@ function viewPodium() {
   const cols = order.map((x) => {
     const place = x === list[0] ? 1 : x === list[1] ? 2 : 3;
     const [c1, c2] = place === 1 ? [PAL.safran, PAL.udongo] : place === 2 ? [PAL.theluji, PAL.mawingu] : [PAL.udongo, PAL.safran];
-    return `<div class="pcol p${place} ${reduced ? "show" : ""}" style="--tc:${teamColor(x.t)}"><span class="crown">${I.crown}</span><img class="pav" src="${avatarSrc(x.t)}" alt=""><span class="pn">${esc(x.t.name)}</span><span class="pm">${esc(x.t.members)}</span><span class="pa">${fmt(x.t.score)} m</span>
+    return `<div class="pcol p${place} ${reduced ? "show" : ""}" style="--tc:${teamColor(x.t)}"><span class="crown">${I.crown}</span><span class="pav-w"><img class="pav" src="${avatarSrc(x.t)}" alt="">${hatHTML}</span><span class="pn">${esc(x.t.name)}</span><span class="pm">${esc(x.t.members)}</span><span class="pa">${fmt(x.t.score)} m</span>
       <div class="pblock" style="--c1:${c1};background-image:${kangaPattern(c1, c2)}"><span>${x.rank}</span></div></div>`;
   }).join("");
   const others = list.slice(3).map((x) => `<span class="rchip" style="--tc:${teamColor(x.t)};--n:0"><img src="${avatarSrc(x.t)}" alt=""><span>${x.rank}. ${esc(x.t.name)}</span><b>${fmt(x.t.score)} m</b></span>`).join("");
@@ -3610,18 +3906,24 @@ function viewPodium() {
 async function ceremony(list) {
   const token = renderToken; const alive = () => token === renderToken;
   SFX.boom(); FX.shake(10, 420);
-  await sleep(1000); if (!alive()) return;
+  const nameOf = (place) => { const x = place === 1 ? list[0] : place === 2 ? list[1] : list[2]; return x ? x.t.name : ""; };
+  const intro = say("Und jetzt: die Siegerehrung!");
+  await Promise.all([sleep(1000), Promise.race([intro, sleep(4000)])]); if (!alive()) return;
   for (const n of [3, 2]) {
     const el = $(".pcol.p" + n); if (!el) continue;
-    Sound.drumroll(0.95); await sleep(1000); if (!alive()) return;
+    Sound.drumroll(0.95); const v = say(`Platz ${n === 3 ? "drei" : "zwei"}:`); await Promise.all([sleep(1000), Promise.race([v, sleep(3000)])]); if (!alive()) return;
     el.classList.add("show"); document.body.classList.add("spot-" + n);
     SFX.impact(); FX.shake(8, 360); FX.burstEl($(".pav", el), { n: 36, speed: 7 }); SFX.applause(1.8);
-    await sleep(1300); if (!alive()) return;
+    const v2 = say(`${nameOf(n)}!`); await Promise.all([sleep(1300), Promise.race([v2, sleep(3000)])]); if (!alive()) return;
   }
   const p1 = $(".pcol.p1"); if (!p1) return;
+  const top1 = list.filter((x) => x.rank === 1);
+  const v1 = say(top1.length > 1 ? "Und ganz oben stehen gemeinsam …" : "Und die Gipfelstürmer des Abends sind …");
   SFX.heartbeat(); await sleep(750); SFX.heartbeat(); await sleep(650); if (!alive()) return;
+  await Promise.race([v1, sleep(3000)]); if (!alive()) return;
   SFX.riser(2.2); Sound.drumroll(2.2); await sleep(2300); if (!alive()) return;
   p1.classList.add("show"); document.body.classList.add("spot-1");
+  say(`${top1.map((x) => x.t.name).join(" und ")}! Herzlichen Glückwunsch!`);
   game.cerDone = true; broadcast();
   FX.flash("#fff", 450, 0.85); FX.shake(20, 650); SFX.boom(); Sound.fanfare(); SFX.applause(5);
   FX.burstEl($(".pav", p1), { n: 160, speed: 14 }); FX.fireworksShow(10); Confetti.fire(9);
@@ -3642,7 +3944,7 @@ function viewAwards() {
   const names = winners.map((t) => `<b>${esc(t.name)}</b>${t.members ? ` (${esc(t.members)})` : ""}`).join(" und ");
   const verb = winners.length > 1 ? "haben" : "hat";
   const height = w.score > SUMMIT ? `eine Höhe von <b>${fmt(w.score)} m</b> erreicht ${verb} – sogar höher als der Uhuru Peak, das Dach Afrikas` : w.score === SUMMIT ? `den Uhuru Peak auf <b>5.895 m</b> erreicht ${verb} – das Dach Afrikas` : `eine Höhe von <b>${fmt(w.score)} m</b> erreicht ${verb} – nur noch ${fmt(SUMMIT - w.score)} m bis zum Uhuru Peak`;
-  const cards = list.map(({ t, rank }, i) => { const a = aw[t.id] || FALLBACK_AWARDS[0]; return `<div class="award" style="--tc:${teamColor(t)};--n:${i}"><div class="award-in"><img class="award-av" src="${avatarSrc(t)}" alt=""><span class="award-ic">${AI[a.icon] || AI.heart}</span><b class="award-t">${esc(a.t)}</b><span class="award-team">${esc(t.name)} · Platz ${rank}</span><span class="award-d">${esc(a.d)}</span></div></div>`; }).join("");
+  const cards = list.map(({ t, rank }, i) => { const a = aw[t.id] || FALLBACK_AWARDS[0]; return `<div class="award" style="--tc:${teamColor(t)};--n:${i}"><div class="award-in"><span class="award-avw"><img class="award-av" src="${avatarSrc(t)}" alt="">${hatHTML}</span><span class="award-ic">${AI[a.icon] || AI.heart}</span><b class="award-t">${esc(a.t)}</b><span class="award-team">${esc(t.name)} · Platz ${rank}</span><span class="award-d">${esc(a.d)}</span></div></div>`; }).join("");
   const cols = list.length <= 4 ? list.length : 3;
   mount(`<section class="screen awards-screen">
     <header class="topbar" style="width:100%;justify-content:flex-end">${ctrls()}</header>
@@ -3699,6 +4001,617 @@ for (const name of ["pAnswer", "pEst", "pWager"]) {
   const next = A.next;
   A.next = (...a) => { const p = game.plan[game.r]; const toBoard = p.round === "final" || game.i >= p.qs.length - 1; if (toBoard) FX.wipe(() => next(...a), [PAL.anga, PAL.theluji]); else next(...a); };
 })();
+
+/* =====================================================================
+   Version 4: Die große Weihnachts-Show.
+   Familienrunde (eigene Fragen und Kinderfotos), Show-Eröffnung mit
+   Teamvorstellung, Glücksrad, Hörrätsel mit Spieluhr, Moderator-Stimme,
+   Weihnachtsmützen und Schlittenglöckchen.
+   ===================================================================== */
+I.note = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 17.5a3 3 0 1 1-2-2.83V4l11-2v12.5a3 3 0 1 1-2-2.83V6.3L9 7.6v9.9z"/></svg>';
+I.camera = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg>';
+I.gift = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8M12 8v13M12 8S10.5 3 8 3a2.5 2.5 0 0 0 0 5M12 8s1.5-5 4-5a2.5 2.5 0 0 1 0 5"/></svg>';
+I.wheel = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 3v7M12 14v7M3 12h7M14 12h7M5.6 5.6l5 5M13.4 13.4l5 5M18.4 5.6l-5 5M10.6 13.4l-5 5"/></svg>';
+I.mic = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5M8.5 21.5h7"/></svg>';
+I.spark = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5l2.2 6.3 6.3 2.2-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-2.2L12 1.5zM19 15l1 2.6 2.5 1-2.5 1L19 22l-1-2.4-2.5-1 2.5-1L19 15z"/></svg>';
+I.trash = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
+I.users = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.7-3.6 3.3-5.5 6.5-5.5s5.8 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 14.6c2.6.2 4.4 1.9 5 4.9"/></svg>';
+I.down = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>';
+I.up = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg>';
+
+/* ---------- Settings: new options, the melody round switched on once ---------- */
+if (!setup.v4) {
+  setup.v4 = 1;
+  if (!setup.rounds.includes("hoeren")) setup.rounds = ROUNDS.map((r) => r.id).filter((id) => id === "hoeren" || setup.rounds.includes(id));
+  saveSetup();
+}
+const optOn = (k) => setup[k] !== false && (k !== "voice" || setup.voice === true);
+
+/* ---------- Santa hats ---------- */
+const hatHTML = '<i class="hat" aria-hidden="true"></i>';
+function santaHatSVG() {
+  return `<g class="hat-g" transform="translate(-36 -50) rotate(-20) scale(.95)" aria-hidden="true">
+    <path d="M6 42 C10 24 24 8 42 6 C54 5 62 14 60 26 C56 22 50 21 46 24 C40 29 41 38 46 44 Z" fill="#D62E3C"/>
+    <path d="M15 30 C22 19 33 12 45 10" stroke="#F2707C" stroke-width="3" fill="none" stroke-linecap="round" opacity=".75"/>
+    <rect x="2" y="38" width="48" height="14" rx="7" fill="#FBF7F0"/><circle cx="59" cy="29" r="6.5" fill="#FBF7F0"/></g>`;
+}
+
+/* ---------- Pictures for the new rounds ---------- */
+IMG.ill_familie = IMG.ill_familie || svgURI(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><defs><radialGradient id="g" cx=".5" cy=".45" r=".72"><stop offset="0" stop-color="#5A2A66"/><stop offset="1" stop-color="#0D1330"/></radialGradient></defs>
+  <rect width="400" height="400" fill="url(#g)"/>${STARS}
+  <g transform="translate(110 214) rotate(-13)"><rect x="-70" y="-84" width="140" height="166" rx="6" fill="#F6F2EA"/><rect x="-58" y="-72" width="116" height="114" fill="#15A7A3"/><circle cy="-30" r="20" fill="#0D1330"/><path d="M-38 42 C-38 6 38 6 38 42 Z" fill="#0D1330"/></g>
+  <g transform="translate(292 210) rotate(11)"><rect x="-70" y="-84" width="140" height="166" rx="6" fill="#F6F2EA"/><rect x="-58" y="-72" width="116" height="114" fill="#E0693E"/><circle cy="-24" r="18" fill="#0D1330"/><path d="M-30 42 C-30 10 30 10 30 42 Z" fill="#0D1330"/></g>
+  <g transform="translate(200 172) rotate(-2)"><rect x="-84" y="-100" width="168" height="198" rx="7" fill="#FFFDF8"/><rect x="-70" y="-86" width="140" height="138" fill="#F6B427"/><circle cy="-20" r="30" fill="#0D1330"/><path d="M-44 52 C-44 18 44 18 44 52 Z" fill="#0D1330"/>
+    <g transform="translate(-34 -70) rotate(-16) scale(.95)"><path d="M6 42 C10 24 24 8 42 6 C54 5 62 14 60 26 C56 22 50 21 46 24 C40 29 41 38 46 44 Z" fill="#D62E3C"/><rect x="2" y="38" width="48" height="14" rx="7" fill="#FBF7F0"/><circle cx="59" cy="29" r="6.5" fill="#FBF7F0"/></g>
+    <text y="82" text-anchor="middle" font-family="Arial" font-weight="700" font-size="20" fill="#2C3466">Wer ist das?</text></g>
+  <path d="M332 92 c-9-14-30-6-26 10 3 12 26 26 26 26s23-14 26-26c4-16-17-24-26-10z" fill="#E5487D"/>
+  <path d="M70 96 c-6-9-20-4-17 7 2 8 17 17 17 17s15-9 17-17c3-11-11-16-17-7z" fill="#F6B427"/></svg>`);
+IMG.ill_hoeren = IMG.ill_hoeren || svgURI(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><defs><radialGradient id="g" cx=".5" cy=".42" r=".7"><stop offset="0" stop-color="#22407E"/><stop offset="1" stop-color="#0D1330"/></radialGradient></defs>
+  <rect width="400" height="400" fill="url(#g)"/>${STARS}
+  ${["#E5487D", "#E0693E", "#F6B427", "#5AA83C", "#15A7A3", "#5E8FF3", "#8E6BF0"].map((c, k) => `<rect x="${58 + k * 42}" y="${210 + k * 6}" width="32" height="${150 - k * 14}" rx="7" fill="${c}"/><circle cx="${74 + k * 42}" cy="${226 + k * 6}" r="4" fill="#0D1330" opacity=".5"/>`).join("")}
+  <rect x="44" y="300" width="312" height="14" rx="7" fill="#AAB4D8" opacity=".55"/>
+  <g fill="#F6F2EA"><g transform="translate(118 140)"><ellipse rx="16" ry="11" transform="rotate(-20)"/><rect x="12" y="-70" width="6" height="70"/><path d="M18 -70 C34 -58 42 -46 33 -28 C37 -42 30 -51 18 -54 Z"/></g>
+  <g transform="translate(258 112)"><ellipse rx="14" ry="10" transform="rotate(-20)"/><ellipse cx="52" cy="-12" rx="14" ry="10" transform="rotate(-20 52 -12)"/><rect x="10" y="-62" width="5" height="62"/><rect x="62" y="-74" width="5" height="62"/><path d="M10 -62 L67 -74 L67 -62 L10 -50 Z"/></g></g>
+  <g fill="#F6B427"><path d="M330 60 l4 11 11 4-11 4-4 11-4-11-11-4 11-4z"/><path d="M60 70 l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/></g></svg>`);
+
+/* ---------- Moderator voice (the browser's own German voice) ---------- */
+const Voice = (() => {
+  const syn = "speechSynthesis" in window ? window.speechSynthesis : null;
+  let voice = null, list = [], seq = 0;
+  const rank = (v) => (/natural|neural|online/i.test(v.name) ? 0 : /google/i.test(v.name) ? 1 : /(katja|hedda|anna|petra|marlene|vicki|helena|seraphina|amala)/i.test(v.name) ? 2 : 3);
+  function pick() {
+    try {
+      list = (syn ? syn.getVoices() : []).filter((v) => /^de([-_]|$)/i.test(v.lang || ""));
+      list.sort((a, b) => rank(a) - rank(b));
+      voice = list.find((v) => v.name === setup.voiceName) || list[0] || null;
+    } catch { voice = null; list = []; }
+  }
+  if (syn) { pick(); try { syn.addEventListener("voiceschanged", pick); } catch { syn.onvoiceschanged = pick; } }
+  return {
+    get available() { return !!(syn && list.length); },
+    get list() { return list; },
+    get name() { return voice ? voice.name : ""; },
+    choose(name) { setup.voiceName = name; saveSetup(); pick(); },
+    get on() { return !!(syn && setup.voice === true && Sound.enabled && list.length); },
+    stop() { seq++; try { if (syn) syn.cancel(); } catch { /* ignore */ } },
+    say(text, o = {}) {
+      text = String(text || "").replace(/\s+/g, " ").trim();
+      if (!text || !(o.force || this.on)) return Promise.resolve(false);
+      const my = ++seq;
+      return new Promise((res) => {
+        let done = false; const fin = (v) => { if (!done) { done = true; res(v); } };
+        try {
+          syn.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = "de-DE";
+          u.rate = o.rate || 1.04; u.pitch = o.pitch || 1; u.volume = 1;
+          u.onend = () => fin(true); u.onerror = () => fin(false);
+          setTimeout(() => { if (my === seq) { try { syn.speak(u); } catch { fin(false); } } else fin(false); }, 70);
+          setTimeout(() => fin(false), Math.min(22000, 2500 + text.length * 115));
+        } catch { fin(false); }
+      });
+    }
+  };
+})();
+const say = (t, o) => Voice.say(t, o);
+const spokenList = (s) => { const a = String(s || "").split(/\s*(?:,|;|\/| und | & )\s*/).map((x) => x.trim()).filter(Boolean); return a.length > 1 ? a.slice(0, -1).join(", ") + " und " + a[a.length - 1] : a[0] || ""; };
+const spokenM = (n) => `${Math.round(n)} Meter`;
+
+/* ---------- Music box for the melody round ---------- */
+function noteFreq(name) {
+  const m = /^([A-G])(#|b)?(\d)$/.exec(name); if (!m) return 0;
+  const idx = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + (m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0);
+  return 440 * Math.pow(2, ((Number(m[3]) + 1) * 12 + idx - 69) / 12);
+}
+const Melody = (() => {
+  let cur = null;
+  function chime(x, bus, f, t, dur, vol) {
+    const ring = Math.max(0.7, dur * 2.4);
+    const g = x.ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + ring);
+    g.connect(bus);
+    for (const [m, a] of [[1, 1], [2, 0.3], [3.02, 0.11], [4.17, 0.05]]) {
+      const o = x.ctx.createOscillator(); o.type = "sine"; o.frequency.value = Math.min(f * m, 18000);
+      const og = x.ctx.createGain(); og.gain.value = a; o.connect(og); og.connect(g); o.start(t); o.stop(t + ring + 0.05);
+    }
+  }
+  return {
+    get playing() { return !!cur; },
+    play(id, onNote) {
+      this.stop();
+      const M = MELODIES[id]; if (!M) return 0;
+      const x = Sound._x(); const beat = 60 / M.bpm; const timers = [];
+      let bus = null, t0 = 0, acc = 0;
+      if (x.ok()) { t0 = x.ctx.currentTime + 0.12; bus = x.ctx.createGain(); bus.gain.value = 1; bus.connect(x.master); if (x.rev) bus.connect(x.rev); }
+      M.n.forEach(([p, d], i) => {
+        const f = p === "R" ? 0 : noteFreq(p); const at = acc * beat; acc += d;
+        if (f && bus) chime(x, bus, f, t0 + at, d * beat, 0.3);
+        if (onNote && f) timers.push(setTimeout(() => onNote(p, i), 120 + at * 1000));
+      });
+      const total = acc * beat;
+      cur = { bus, x, timers, end: setTimeout(() => { cur = null; }, total * 1000 + 400) };
+      return total;
+    },
+    stop() {
+      if (!cur) return;
+      cur.timers.forEach(clearTimeout); clearTimeout(cur.end);
+      try { if (cur.bus) { const t = cur.x.ctx.currentTime; cur.bus.gain.setTargetAtTime(0.0001, t, 0.04); const b = cur.bus; setTimeout(() => { try { b.disconnect(); } catch { /* ignore */ } }, 600); } } catch { /* ignore */ }
+      cur = null;
+    }
+  };
+})();
+const XYLO = [PAL.hibiskus, PAL.udongo, PAL.safran, PAL.majani, PAL.bahari, PAL.anga, "#8E6BF0", PAL.hibiskus];
+function melodyFigureHTML() {
+  return `<figure class="qimg mbox" id="mbox"><span class="mb-glow" aria-hidden="true"></span>
+    <div class="xylo" aria-hidden="true">${XYLO.map((c, i) => `<i style="--c:${c};--h:${100 - i * 7}%" data-bar="${i}"></i>`).join("")}</div>
+    <figcaption class="mb-cap">${I.note} Die Spieluhr spielt …</figcaption>
+    <button class="btn small mb-play" data-act="melPlay">${I.play} Nochmal hören</button></figure>`;
+}
+function melodyBar(p) {
+  const m = /^([A-G])#?b?(\d)$/.exec(p); if (!m) return -1;
+  const i = "CDEFGAB".indexOf(m[1]); return m[1] === "C" && Number(m[2]) >= 5 ? 7 : i;
+}
+function playMelodyQ(Q) {
+  if (!Q || !Q.mel) return;
+  const token = renderToken;
+  Melody.play(Q.mel, (p) => {
+    if (token !== renderToken) return;
+    const bar = $(`.xylo i[data-bar="${melodyBar(p)}"]`); if (!bar) return;
+    bar.classList.remove("hit"); void bar.offsetWidth; bar.classList.add("hit");
+    if (!reduced) {
+      const n = document.createElement("span"); n.className = "mnote"; n.innerHTML = I.note; n.style.color = getComputedStyle(bar).getPropertyValue("--c");
+      const r = bar.getBoundingClientRect(); n.style.left = r.left + r.width / 2 + "px"; n.style.top = r.top + "px"; document.body.appendChild(n);
+      n.animate([{ transform: "translate(-50%, 0) scale(.6)", opacity: 0 }, { transform: "translate(-50%, -2.5rem) scale(1.1)", opacity: 1, offset: 0.2 }, { transform: `translate(calc(-50% + ${(Math.random() - 0.5) * 80}px), -9rem) scale(.8) rotate(${(Math.random() - 0.5) * 50}deg)`, opacity: 0 }], { duration: 1500, easing: "ease-out" }).onfinish = () => n.remove();
+    }
+  });
+}
+// no background music while the music box plays
+{ const sm = Sound.startMusic; Sound.startMusic = function () { try { if (view === "game" && game && game.phase === "question" && current().Q && current().Q.mel) return; } catch { /* ignore */ } return sm.call(Sound); }; }
+
+/* ---------- Pixel reveal for family photos ---------- */
+const PX = { key: "", img: null, last: -2, tmp: null };
+function applyPixel(remainingFrac, Q) {
+  const cv = $("#zcv"); if (!cv) return;
+  const src = imgSrc(Q.img);
+  const lens = $("#zlens");
+  if (!src) { if (lens) lens.textContent = "Foto fehlt"; return; }
+  if (PX.key !== src) { PX.key = src; PX.last = -2; PX.img = new Image(); PX.img.onload = () => { PX.last = -2; applyPixel(remainingFrac, Q); }; PX.img.src = src; return; }
+  const im = PX.img; if (!im.complete || !im.naturalWidth) return;
+  const prog = clamp((1 - remainingFrac) / 0.85, 0, 1);
+  const cols = prog >= 1 ? 0 : Math.max(5, Math.round(5 * Math.pow(36, prog)));
+  const box = cv.getBoundingClientRect(); const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const W = Math.max(2, Math.round(box.width * dpr)), H = Math.max(2, Math.round(box.height * dpr));
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; PX.last = -2; }
+  if (cols === PX.last) return; PX.last = cols;
+  const cx = cv.getContext("2d");
+  const t = PX.tmp || (PX.tmp = document.createElement("canvas")); const tx = t.getContext("2d");
+  // backdrop: a blurry colour wash of the photo, then the photo itself (whole, not cropped)
+  t.width = 8; t.height = 6; tx.imageSmoothingEnabled = true; tx.drawImage(im, 0, 0, 8, 6);
+  cx.imageSmoothingEnabled = true; cx.drawImage(t, 0, 0, 8, 6, 0, 0, W, H); cx.fillStyle = "rgba(5,8,26,.55)"; cx.fillRect(0, 0, W, H);
+  const r = Math.min(W / im.naturalWidth, H / im.naturalHeight); const w = im.naturalWidth * r, h = im.naturalHeight * r, x = (W - w) / 2, y = (H - h) / 2;
+  if (cols === 0) { cx.drawImage(im, x, y, w, h); if (lens) lens.textContent = "Ganz scharf"; return; }
+  const rows = Math.max(3, Math.round((cols * h) / w));
+  t.width = cols; t.height = rows; tx.imageSmoothingEnabled = true; tx.drawImage(im, 0, 0, cols, rows);
+  cx.imageSmoothingEnabled = false; cx.drawImage(t, 0, 0, cols, rows, x, y, w, h);
+  if (lens) lens.textContent = `Schärfe ${Math.round(prog * 100)} %`;
+}
+
+/* ---------- Family round: storage ---------- */
+const KV = (() => {
+  let dbp = null;
+  const open = () => dbp || (dbp = new Promise((res, rej) => {
+    try { const r = indexedDB.open("gipfelquiz", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); }
+  }));
+  return {
+    async get(k) {
+      try { const db = await open(); return await new Promise((res, rej) => { const q = db.transaction("kv").objectStore("kv").get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
+      catch { return store.get("gipfelquiz.kv." + k); }
+    },
+    async set(k, v) {
+      try { const db = await open(); await new Promise((res, rej) => { const tx = db.transaction("kv", "readwrite"); tx.objectStore("kv").put(v, k); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); return true; }
+      catch { store.set("gipfelquiz.kv." + k, v); return false; }
+    }
+  };
+})();
+let FAM = { names: [], items: [] };
+let famReady = false;
+const famUid = () => Math.random().toString(36).slice(2, 9);
+function famNormalize(f) {
+  const out = { names: [], items: [] };
+  if (f && Array.isArray(f.names)) out.names = f.names.map((n) => String(n || "").trim().slice(0, 30)).filter(Boolean);
+  if (f && Array.isArray(f.items)) out.items = f.items.filter((it) => it && ["foto", "wer", "frage", "schaetz"].includes(it.t)).map((it) => ({
+    id: String(it.id || famUid()).slice(0, 12), t: it.t, img: typeof it.img === "string" && it.img.startsWith("data:image/") ? it.img : "",
+    q: String(it.q || "").slice(0, 200), who: String(it.who || "").slice(0, 30), a: String(it.a || "").slice(0, 80),
+    alt: Array.isArray(it.alt) ? it.alt.slice(0, 3).map((x) => String(x || "").slice(0, 80)) : ["", "", ""],
+    n: String(it.n ?? "").slice(0, 24), u: String(it.u || "").slice(0, 24), info: String(it.info || "").slice(0, 200)
+  }));
+  out.items.forEach((it) => { while (it.alt.length < 3) it.alt.push(""); });
+  return out;
+}
+function famImages() { for (const it of FAM.items) if (it.img) IMG["fam_" + it.id] = it.img; }
+function famNames() {
+  const out = []; const seen = new Set();
+  const add = (n) => { n = String(n || "").trim().replace(/\s+/g, " "); if (!n || n.length > 30) return; const k = n.toLowerCase(); if (seen.has(k)) return; seen.add(k); out.push(n); };
+  for (const t of setup.teams) String(t.members || "").split(/\s*(?:,|;|\/| und | & )\s*/).forEach(add);
+  FAM.names.forEach(add);
+  return out;
+}
+function famOptions(it, names) {
+  const who = String(it.who || "").trim(); if (!who) return null;
+  const own = (it.alt || []).map((x) => String(x || "").trim()).filter((x) => x && x.toLowerCase() !== who.toLowerCase());
+  const pool = names.filter((n) => n.toLowerCase() !== who.toLowerCase() && !own.some((o) => o.toLowerCase() === n.toLowerCase()));
+  const d = own.slice(0, 3).concat(shuffle(pool).slice(0, Math.max(0, 3 - own.length)));
+  return d.length >= 3 ? [who, d[0], d[1], d[2]] : null;
+}
+function famProblem(it, names) {
+  if (it.t === "foto") { if (!it.img) return "Foto fehlt"; if (!it.who) return "Wer ist auf dem Foto?"; if (!famOptions(it, names)) return "Mindestens 4 Namen nötig"; return ""; }
+  if (it.t === "wer") { if (!it.q.trim()) return "Frage fehlt"; if (!it.who) return "Wer ist richtig?"; if (!famOptions(it, names)) return "Mindestens 4 Namen nötig"; return ""; }
+  if (it.t === "frage") { if (!it.q.trim()) return "Frage fehlt"; if (!it.a.trim()) return "Richtige Antwort fehlt"; if (it.alt.filter((x) => x.trim()).length < 3) return "3 falsche Antworten nötig"; return ""; }
+  if (it.t === "schaetz") { if (!it.q.trim()) return "Frage fehlt"; if (!Number.isFinite(parseNum(it.n))) return "Richtige Zahl fehlt"; return ""; }
+  return "?";
+}
+function famBuild() {
+  const names = famNames(); const out = [];
+  for (const it of FAM.items) {
+    if (famProblem(it, names)) continue;
+    if (it.t === "foto") out.push({ k: "zoom", px: 1, q: "Wer ist das?", img: "fam_" + it.id, o: famOptions(it, names), f: it.info.trim() || `Das ist ${it.who.trim()}!` });
+    else if (it.t === "wer") out.push({ k: "mc", q: it.q.trim(), o: famOptions(it, names), f: it.info.trim() || `Richtig: ${it.who.trim()}.` });
+    else if (it.t === "frage") out.push({ k: "mc", q: it.q.trim(), o: [it.a.trim(), ...it.alt.map((x) => x.trim())], f: it.info.trim() });
+    else if (it.t === "schaetz") out.push({ k: "est", q: it.q.trim(), a: parseNum(it.n), u: it.u.trim(), f: it.info.trim() });
+  }
+  return out.slice(0, 20);
+}
+function famRefresh() { window.__FAMQ = famBuild(); }
+let famTimer = 0;
+function famSave() { famRefresh(); clearTimeout(famTimer); famTimer = setTimeout(() => { KV.set("family", FAM).then((ok) => { const s = $("#famsaved"); if (s) s.textContent = ok ? "Gespeichert" : "Nur vorläufig gespeichert"; }); }, 350); const s = $("#famsaved"); if (s) s.textContent = "Speichert …"; }
+KV.get("family").then((f) => {
+  FAM = famNormalize(f); famImages(); famRefresh(); famReady = true;
+  if (view === "setup" && !modalOpen) render();
+  else if (view === "game" && game && game.phase === "question" && game.plan[game.r].round === "familie") render();
+}).catch(() => { famReady = true; });
+
+/* ---------- Family round: editor ---------- */
+function famItemHTML(it, names) {
+  const prob = famProblem(it, names);
+  const sel = (val) => { const list = names.includes(val) || !val ? names : [val, ...names]; return `<select data-fam="who" aria-label="Richtige Person"><option value="">– Person wählen –</option>${list.map((n) => `<option ${n === val ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>`; };
+  const info = `<input data-fam="info" maxlength="200" value="${esc(it.info)}" placeholder="Auflösung (freiwillig), z. B. Papa mit 4 Jahren am Strand">`;
+  let body = "";
+  if (it.t === "foto") body = `<img class="fam-thumb" src="${it.img}" alt=""><div class="fam-fields"><b class="fam-type">${I.camera} Wer ist das?</b><label class="fam-row">Richtig ist ${sel(it.who)}</label>${info}</div>`;
+  else if (it.t === "wer") body = `<span class="fam-ic">${I.users}</span><div class="fam-fields"><b class="fam-type">Wer von uns …?</b><textarea data-fam="q" rows="2" maxlength="200" placeholder="z. B. Wer von uns ist als Kind vom Pferd gefallen?">${esc(it.q)}</textarea><label class="fam-row">Richtig ist ${sel(it.who)}</label>${info}</div>`;
+  else if (it.t === "frage") body = `<span class="fam-ic">${I.bulb}</span><div class="fam-fields"><b class="fam-type">Eigene Frage</b><textarea data-fam="q" rows="2" maxlength="200" placeholder="z. B. Wie hieß unser erster Hund?">${esc(it.q)}</textarea>
+      <div class="fam-grid"><input data-fam="a" maxlength="80" class="ok" value="${esc(it.a)}" placeholder="Richtige Antwort">${it.alt.map((x, k) => `<input data-fam="alt${k}" maxlength="80" value="${esc(x)}" placeholder="Falsche Antwort ${k + 1}">`).join("")}</div>${info}</div>`;
+  else body = `<span class="fam-ic">${I.target || I.bulb}</span><div class="fam-fields"><b class="fam-type">Schätzfrage</b><textarea data-fam="q" rows="2" maxlength="200" placeholder="z. B. In welchem Jahr haben Oma und Opa geheiratet?">${esc(it.q)}</textarea>
+      <div class="fam-grid two"><input data-fam="n" inputmode="decimal" maxlength="24" class="ok" value="${esc(it.n)}" placeholder="Richtige Zahl"><input data-fam="u" maxlength="24" value="${esc(it.u)}" placeholder="Einheit, z. B. Jahre (freiwillig)"></div>${info}</div>`;
+  return `<div class="fam-item ${prob ? "bad" : ""}" data-id="${it.id}">${body}<div class="fam-side"><span class="fam-st">${prob ? esc(prob) : `${I.check} bereit`}</span><button class="icon-btn" data-act="famDel" data-id="${it.id}" aria-label="Frage löschen" title="Löschen">${I.trash}</button></div></div>`;
+}
+function famListHTML() {
+  const names = famNames();
+  if (!FAM.items.length) return `<div class="fam-empty">${I.camera}<p><b>Noch keine Fragen.</b> Am meisten Spaß machen Kinderfotos: Ladet ein paar Fotos aus der Kindheit von Oma, Opa, Mama, Papa, Onkel und Tante hoch – wer erkennt sie?</p></div>`;
+  return FAM.items.map((it) => famItemHTML(it, names)).join("");
+}
+function famNamesHTML() {
+  const team = new Set(); for (const t of setup.teams) String(t.members || "").split(/\s*(?:,|;|\/| und | & )\s*/).map((x) => x.trim().toLowerCase()).filter(Boolean).forEach((x) => team.add(x));
+  return famNames().map((n) => team.has(n.toLowerCase()) ? `<span class="fam-name">${esc(n)}</span>` : `<span class="fam-name own">${esc(n)}<button data-act="famDelName" data-n="${esc(n)}" aria-label="${esc(n)} entfernen">${I.cross}</button></span>`).join("") || `<span class="hint">Noch keine Namen – tragt bei den Seilschaften ein, wer mitspielt, oder fügt hier Namen hinzu.</span>`;
+}
+function famCountText() { const ok = famBuild().length; return `${ok} von ${FAM.items.length} ${FAM.items.length === 1 ? "Frage" : "Fragen"} spielbereit`; }
+function famModal() {
+  openModal(`<div class="modal-head"><h3>${I.camera} Familienrunde</h3>${closeBtn}</div>
+    <p class="hint">Eure eigene Runde zum Schluss: Kinderfotos raten, „Wer von uns …?“-Fragen und Fragen über die Familie. Alles bleibt nur in diesem Browser auf diesem Gerät gespeichert – also hier vorbereiten, wo ihr auch spielt.</p>
+    <div class="fam-names"><b>Namen für die Antworten</b><div class="fam-chips" id="famnames">${famNamesHTML()}</div>
+      <div class="fam-addname"><input id="famname" maxlength="30" placeholder="Weiteren Namen hinzufügen, z. B. Uroma" autocomplete="off"><button class="btn small" data-act="famAddName">${I.plus} Name</button></div></div>
+    <div class="fam-add">
+      <label class="btn primary">${I.camera} Kinderfotos hinzufügen<input type="file" accept="image/*" multiple data-fam-files hidden></label>
+      <button class="btn" data-act="famAdd" data-t="wer">${I.users} Wer von uns …?</button>
+      <button class="btn" data-act="famAdd" data-t="frage">${I.bulb} Eigene Frage</button>
+      <button class="btn" data-act="famAdd" data-t="schaetz">${I.plus} Schätzfrage</button>
+    </div>
+    <div class="fam-list" id="famlist">${famListHTML()}</div>
+    <div class="fam-foot"><span id="famcount" class="fam-count">${famCountText()}</span><span id="famsaved" class="hint"></span><span class="spacer"></span>
+      <button class="btn ghost small" data-act="famExport">${I.down} Sicherung speichern</button>
+      <label class="btn ghost small">${I.up} Sicherung laden<input type="file" accept=".json,application/json" data-fam-import hidden></label>
+      <button class="btn primary" data-act="famDone">Fertig</button></div>`, true);
+  $("#modal .modal")?.classList.add("fam-modal");
+}
+function famRerender() { const l = $("#famlist"); if (l) l.innerHTML = famListHTML(); const n = $("#famnames"); if (n) n.innerHTML = famNamesHTML(); famUpdateCount(); }
+function famUpdateCount() { const c = $("#famcount"); if (c) c.textContent = famCountText(); }
+async function famPhoto(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image(); img.src = url; await img.decode();
+    const s = Math.min(1, 960 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(img.naturalWidth * s)); c.height = Math.max(1, Math.round(img.naturalHeight * s));
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.85);
+  } finally { URL.revokeObjectURL(url); }
+}
+function famEnable() { if (!setup.rounds.includes("familie") && famBuild().length) { setup.rounds.push("familie"); saveSetup(); } }
+document.addEventListener("change", async (e) => {
+  const el = e.target;
+  if (el.matches && el.matches("[data-fam-files]")) {
+    const files = [...(el.files || [])].slice(0, 30); el.value = "";
+    let bad = 0;
+    for (const f of files) {
+      try { const img = await famPhoto(f); const it = famNormalize({ items: [{ t: "foto", img }] }).items[0]; FAM.items.push(it); IMG["fam_" + it.id] = img; }
+      catch { bad++; }
+    }
+    if (bad) toast(`${I.camera} ${bad} ${bad === 1 ? "Bild ließ" : "Bilder ließen"} sich nicht öffnen. iPhone-Fotos am besten vorher als JPG speichern.`, 6500);
+    famSave(); famRerender(); famEnable();
+  } else if (el.matches && el.matches("[data-fam-import]")) {
+    const f = el.files && el.files[0]; el.value = ""; if (!f) return;
+    try {
+      const d = JSON.parse(await f.text()); if (!d || d.app !== "gipfelquiz-familie") throw new Error("format");
+      const add = famNormalize(d); const have = new Set(FAM.items.map((x) => x.id));
+      add.items.forEach((it) => { if (have.has(it.id)) it.id = famUid(); FAM.items.push(it); });
+      add.names.forEach((n) => { if (!FAM.names.includes(n)) FAM.names.push(n); });
+      famImages(); famSave(); famRerender(); famEnable(); toast(`${I.check} ${add.items.length} Fragen geladen.`);
+    } catch { toast(`${I.cross} Diese Datei ist keine Sicherung der Familienrunde.`, 5000); }
+  } else if (el.matches && el.matches(".fam-item [data-fam]")) famField(el);
+});
+document.addEventListener("input", (e) => { const el = e.target; if (el.matches && el.matches(".fam-item [data-fam]") && el.tagName !== "SELECT") famField(el); });
+function famField(el) {
+  const box = el.closest(".fam-item"); const it = box && FAM.items.find((x) => x.id === box.dataset.id); if (!it) return;
+  const k = el.dataset.fam; const v = el.value;
+  if (k.startsWith("alt")) it.alt[Number(k.slice(3))] = v; else it[k] = v;
+  famSave();
+  const prob = famProblem(it, famNames()); box.classList.toggle("bad", !!prob);
+  const st = $(".fam-st", box); if (st) st.innerHTML = prob ? esc(prob) : `${I.check} bereit`;
+  famUpdateCount(); if (!prob) famEnable();
+}
+async function famExport() {
+  const data = JSON.stringify({ app: "gipfelquiz-familie", v: 1, names: FAM.names, items: FAM.items });
+  const filename = "Gipfelquiz-Familienrunde.json";
+  try {
+    const d = window.claude && typeof window.claude.use === "function" ? await window.claude.use("downloads") : null;
+    if (d) { await d.save({ filename, data }); toast(`${I.check} Sicherung gespeichert.`); return; }
+  } catch (err) { if (err && err.code === "declined") return; }
+  try {
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([data], { type: "application/json" })); a.download = filename;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000);
+  } catch { toast(`${I.cross} Speichern geht hier leider nicht.`); }
+}
+
+/* ---------- Setup: the family card and the show options ---------- */
+function famCardHTML() {
+  const ok = (window.__FAMQ || []).length; const on = setup.rounds.includes("familie");
+  return `<div class="famcard ${ok ? "" : "empty"}"><span class="famcard-ic">${I.camera}</span>
+    <div class="famcard-t"><b>Familienrunde <em>Neu</em></b><span>${ok ? `${ok} ${ok === 1 ? "Frage" : "Fragen"} über eure Familie – als große letzte Runde vor dem Finale.` : "Kinderfotos raten und Fragen über euch selbst – so wird es euer ganz eigenes Quiz."}</span></div>
+    ${ok ? `<button class="famtoggle" data-act="famToggle" aria-pressed="${on}">${on ? `${I.check} im Spiel` : "nicht im Spiel"}</button>` : ""}
+    <button class="btn ${ok ? "" : "primary"} small" data-act="famOpen">${ok ? "Bearbeiten" : "Jetzt vorbereiten"}</button></div>`;
+}
+function showOptsHTML() {
+  const chip = (k, icon, label, on) => `<button class="xchip" data-act="xopt" data-k="${k}" aria-pressed="${on}">${icon}<span>${label}</span></button>`;
+  const vs = Voice.list;
+  const pickName = (v) => esc(v.name.replace(/^(Microsoft|Google|Apple)\s*/i, "").replace(/\s*[-–(]\s*German.*$/i, "").replace(/\s*Online\s*\(Natural\)/i, " (natürlich)").slice(0, 40));
+  return `<div class="opt xopts"><span>Show</span><div class="xchips">${chip("opening", I.spark, "Show-Eröffnung", setup.opening !== false)}${chip("wheel", I.wheel, "Glücksrad", setup.wheel !== false)}${Voice.available ? chip("voice", I.mic, "Moderator-Stimme", setup.voice === true) : ""}</div></div>
+    ${setup.voice === true && vs.length ? `<div class="opt xvoice"><span>Stimme</span><div class="xchips"><select id="voicepick" aria-label="Stimme wählen">${vs.map((v) => `<option value="${esc(v.name)}" ${v.name === Voice.name ? "selected" : ""}>${pickName(v)}</option>`).join("")}</select><button class="btn ghost small" data-act="voiceTest">${I.play} Probe</button></div></div>` : ""}`;
+}
+// voices arrive late in some browsers: show the switch once they are there
+if ("speechSynthesis" in window) { try { speechSynthesis.addEventListener("voiceschanged", () => { const a = document.activeElement; if (view === "setup" && !modalOpen && !(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) && !$(".xchip[data-k=voice]") && Voice.available) render(); }); } catch { /* ignore */ } }
+
+/* ---------- Opening show: every team gets its big entrance ---------- */
+function viewOpening() {
+  setScene("title"); Sky.snow(true);
+  const n = game.teams.length; const year = new Date(game.startedAt || Date.now()).getFullYear();
+  mount(`<section class="screen opening">
+    <header class="topbar" style="justify-content:flex-end">${ctrls()}</header>
+    <div class="op-title" id="optitle"><p class="eyebrow">Weihnachten ${year} · Live vom Kilimandscharo</p><h2 class="gtitle">Die große Gipfelquiz-Show</h2></div>
+    <div class="op-cards" style="--cols:${n <= 4 ? n : 3}">${game.teams.map((t, i) => `<div class="op-card" id="op-${t.id}" style="--tc:${teamColor(t)}"><span class="op-av"><img src="${avatarSrc(t)}" alt="">${hatHTML}</span><span class="op-k">Seilschaft ${i + 1}</span><b class="op-n">${esc(t.name)}</b><span class="op-m">${esc(t.members || animal(t.animal).de)}</span></div>`).join("")}</div>
+    <div class="op-foot"><button class="btn ghost" data-act="opSkip" id="opskip" data-primary>Überspringen</button><button class="btn primary big hidden" data-act="opGo" id="opgo">Los geht’s! ${I.arrow}</button></div>
+  </section>`);
+  if (reduced || game.opDone) { opShowAll(true); return; }
+  opRun();
+}
+function opShowAll(quiet) {
+  $("#optitle")?.classList.add("small");
+  $$(".op-card").forEach((c) => c.classList.add("show")); $$(".op-card").forEach((c) => c.classList.remove("lit"));
+  const s = $("#opskip"), g = $("#opgo");
+  if (s) { s.removeAttribute("data-primary"); s.classList.add("hidden"); }
+  if (g) { g.classList.remove("hidden"); g.setAttribute("data-primary", ""); }
+  if (game) { game.opDone = true; game.opTeam = null; save(); broadcast(); }
+  if (!quiet) Voice.stop();
+}
+async function opRun() {
+  const token = renderToken; const alive = () => token === renderToken && game && game.phase === "opening";
+  const title = $("#optitle"); const n = game.teams.length;
+  SFX.riser(1.5); Sound.drumroll(1.5);
+  title?.animate([{ transform: "scale(2.6)", opacity: 0, filter: "blur(14px)" }, { transform: "scale(.96)", opacity: 1, filter: "blur(0px)", offset: 0.7 }, { transform: "none", opacity: 1, filter: "blur(0px)" }], { duration: 900, delay: 700, easing: "cubic-bezier(.2,.9,.3,1.2)", fill: "backwards" });
+  setTimeout(() => { if (alive()) { SFX.boom(); FX.shake(14, 460); FX.flash("#FFF3D6", 300, 0.4); FX.burstEl(title, { n: 70, speed: 11 }); } }, 1300);
+  const words = say(`Herzlich willkommen zur großen Gipfelquiz-Show! Heute Abend klettern ${n} Seilschaften auf den Kilimandscharo. Begrüßt mit mir die Teams!`);
+  await Promise.all([sleep(3000), Promise.race([words, sleep(9000)])]); if (!alive()) return;
+  title?.classList.add("small");
+  for (const [i, t] of game.teams.entries()) {
+    if (!alive()) return;
+    game.opTeam = t.id; broadcast();
+    const card = $("#op-" + t.id);
+    $$(".op-card").forEach((c) => c.classList.remove("lit"));
+    card?.classList.add("show", "lit");
+    SFX.boom(); FX.shake(10, 420);
+    setTimeout(() => { if (alive() && card) { FX.burstEl($(".op-av", card), { n: 80, speed: 12, colors: [teamColor(t), "#FFFFFF", PAL.safran] }); FX.ringEl($(".op-av", card), teamColor(t), 160); SFX.applause(1.6); } }, 160);
+    const m = spokenList(t.members);
+    const v = say(`Seilschaft ${i + 1}: ${t.name}!${m ? ` Mit ${m}.` : ""}`);
+    await Promise.all([sleep(2300), Promise.race([v, sleep(7000)])]);
+  }
+  if (!alive()) return;
+  $$(".op-card").forEach((c) => c.classList.remove("lit"));
+  game.opTeam = null; broadcast();
+  FX.fireworksShow(4);
+  await FX.callout("Möge die beste Seilschaft gewinnen!", { cls: "co-gold", sound: SFX.sting, hold: 1300, burst: true });
+  say("Möge die beste Seilschaft gewinnen!");
+  if (alive()) opShowAll(true);
+}
+
+/* ---------- Wheel of fortune: a second chance for the team at the back ---------- */
+const WHEEL = [
+  { id: "seilbahn", t: "Seilbahn", c: PAL.bahari },
+  { id: "alle", t: "Geschenke für alle", c: PAL.safran, ink: "#241600" },
+  { id: "lawine", t: "Lawine!", c: PAL.anga },
+  { id: "tausch", t: "Wichteltausch", c: PAL.hibiskus },
+  { id: "wind", t: "Rückenwind", c: PAL.majani },
+  { id: "pole", t: "Pole pole", c: "#2E3A72" },
+  { id: "joker", t: "Joker zurück", c: PAL.udongo },
+  { id: "gipfel", t: "Gipfelglück", c: "#8E6BF0" }
+];
+let wheelAngle = 0;
+function wheelTeam() {
+  const r = game.r; game.wheelTeam = game.wheelTeam || {};
+  const known = game.wheelTeam[r] && teamById(game.wheelTeam[r]);
+  if (known) return known;
+  const low = Math.min(...game.teams.map((t) => t.score)); const last = game.teams.filter((t) => t.score === low);
+  const t = last[r % last.length]; game.wheelTeam[r] = t.id; save(); return t;
+}
+function wheelAvailable() {
+  if (!game || !optOn("wheel") || game.teams.length < 2) return false;
+  const p = game.plan[game.r]; const nextP = game.plan[game.r + 1];
+  return p.round !== "final" && !!nextP && !(game.wheelDone && game.wheelDone[game.r]);
+}
+function wheelSVG() {
+  const n = WHEEL.length, seg = 360 / n, R = 280;
+  const pt = (a, r) => { const rad = ((a - 90) * Math.PI) / 180; return [(Math.cos(rad) * r).toFixed(1), (Math.sin(rad) * r).toFixed(1)]; };
+  const segs = WHEEL.map((w, i) => {
+    const a0 = i * seg, a1 = (i + 1) * seg; const [x0, y0] = pt(a0, R), [x1, y1] = pt(a1, R);
+    const mid = a0 + seg / 2; const words = w.t.split(" ");
+    const label = words.length > 1 && w.t.length > 11 ? `<tspan x="0" dy="-.55em">${esc(words.slice(0, -1).join(" "))}</tspan><tspan x="0" dy="1.1em">${esc(words[words.length - 1])}</tspan>` : esc(w.t);
+    return `<path d="M0 0 L${x0} ${y0} A${R} ${R} 0 0 1 ${x1} ${y1} Z" fill="${w.c}" stroke="#0D1330" stroke-width="4"/>
+      <g transform="rotate(${mid}) translate(0 -${R * 0.6}) rotate(${mid > 180 ? 90 : -90})"><text class="wh-t" text-anchor="middle" dominant-baseline="middle" fill="${w.ink || "#FFFFFF"}">${label}</text></g>`;
+  }).join("");
+  const lights = Array.from({ length: 24 }, (_, k) => { const [x, y] = pt(k * 15, R + 14); return `<circle cx="${x}" cy="${y}" r="6" class="wh-l ${k % 2 ? "b" : ""}"/>`; }).join("");
+  return `<svg class="wh" viewBox="-320 -320 640 640" aria-hidden="true"><circle r="306" fill="#0D1330"/><circle r="300" fill="none" stroke="${PAL.safran}" stroke-width="10"/>${lights}
+    <g id="whrot" transform="rotate(${wheelAngle.toFixed(2)})">${segs}</g>
+    <circle r="62" fill="#0D1330" stroke="${PAL.safran}" stroke-width="8"/><path d="M0 -30 L26 18 L-26 18 Z" fill="${PAL.theluji}"/><path d="M0 -30 L9 -13 L0 -16 L-9 -13 Z" fill="${PAL.anga}"/></svg>`;
+}
+function wheelOpen() {
+  if (!wheelAvailable()) return;
+  const t = wheelTeam();
+  game.wheelOpen = { r: game.r, team: t.id, stage: "ready", res: "" }; save(); broadcast();
+  document.getElementById("wheelov")?.remove();
+  const ov = document.createElement("div"); ov.className = "wheelov"; ov.id = "wheelov";
+  ov.innerHTML = `<div class="wh-in">
+    <div class="wh-head"><p class="eyebrow">Zweite Chance für die letzte Seilschaft</p><h2 class="gtitle">Das Glücksrad</h2>
+      <div class="wh-team" style="--tc:${teamColor(t)}"><span class="av"><img src="${avatarSrc(t)}" alt="">${hatHTML}</span><b>${esc(t.name)}</b><span>${game.mode === "live" ? "dreht – auch vom Handy aus!" : "darf drehen!"}</span></div></div>
+    <div class="wh-wrap"><span class="wh-pointer" id="whptr"></span>${wheelSVG()}</div>
+    <p class="wh-res" id="whres" aria-live="polite"></p>
+    <div class="wh-foot" id="whfoot"><button class="btn primary big" data-act="wheelSpin" data-primary>${I.wheel} Drehen!</button><button class="btn ghost" data-act="wheelClose">Lieber nicht</button></div></div>`;
+  document.body.appendChild(ov);
+  ov.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: "ease-out" });
+  $(".wh", ov)?.animate([{ transform: "scale(.4) rotate(-120deg)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 750, easing: "cubic-bezier(.2,.9,.3,1.2)" });
+  SFX.whip(); setTimeout(() => SFX.sting(), 300);
+  say(`Das Glücksrad! ${t.name} darf drehen.`);
+}
+/* applies one wheel result to the given teams (the live ones, or a copy for the preview) */
+function wheelEffect(id, tid, teams) {
+  const u = game.unit; const t = teams.find((x) => x.id === tid); const others = teams.filter((x) => x.id !== tid);
+  const out = { moves: {}, text: "" }; const add = (x, d) => { const to = Math.max(BASE, x.score + d); if (to !== x.score) out.moves[x.id] = to - x.score; x.score = to; };
+  if (!t) return out;
+  if (id === "seilbahn") { const next = CAMPS.find((c) => c.a > t.score); const to = next ? Math.max(next.a, t.score + u) : t.score + u; const d = to - t.score; add(t, d); out.text = `${t.name} fährt mit der Seilbahn${next ? ` bis ${next.n}` : ""} hinauf: +${fmt(d)} m!`; }
+  else if (id === "alle") { const d = round10(u / 2); teams.forEach((x) => add(x, d)); out.text = `Frohe Weihnachten: Alle Seilschaften klettern ${fmt(d)} m höher!`; }
+  else if (id === "lawine") { const top = Math.max(...others.map((x) => x.score)); const hit = others.filter((x) => x.score === top && x.score > BASE); hit.forEach((x) => add(x, -u)); out.text = hit.length ? `Eine Lawine! ${hit.map((x) => x.name).join(" und ")} ${hit.length > 1 ? "rutschen" : "rutscht"} ${fmt(u)} m ab.` : "Eine Lawine – aber sie trifft zum Glück niemanden."; }
+  else if (id === "tausch") { const above = others.filter((x) => x.score > t.score).sort((a, b) => a.score - b.score)[0]; if (above) { const a = above.score, b = t.score; add(above, b - a); add(t, a - b); out.text = `Wichteltausch! ${t.name} und ${above.name} tauschen die Höhe.`; } else out.text = "Wichteltausch – aber niemand steht höher. Nichts passiert."; }
+  else if (id === "wind") { add(t, 2 * u); out.text = `Kräftiger Rückenwind: ${t.name} klettert ${fmt(2 * u)} m!`; }
+  else if (id === "pole") out.text = "Pole pole – langsam, aber sicher. Diesmal passiert nichts.";
+  else if (id === "joker") { if (t.joker) { add(t, u); out.text = `${t.name} hat den Joker noch – dafür gibt es +${fmt(u)} m!`; } else { t.joker = true; out.text = `${t.name} bekommt den Rückenwind-Joker zurück!`; } }
+  else if (id === "gipfel") { add(t, u); out.text = `Gipfelglück: ${t.name} klettert ${fmt(u)} m!`; }
+  return out;
+}
+async function wheelSpin() {
+  const st = game && game.wheelOpen; if (!st || st.stage !== "ready") return;
+  const t = teamById(st.team); if (!t) return;
+  const n = WHEEL.length, seg = 360 / n; const k = Math.floor(Math.random() * n);
+  st.stage = "spin"; st.res = WHEEL[k].id; save(); broadcast();
+  const foot = $("#whfoot"); if (foot) foot.innerHTML = "";
+  const rot = $("#whrot"), ptr = $("#whptr"); const token = renderToken;
+  const from = wheelAngle; const norm = ((from % 360) + 360) % 360;
+  const target = from + 360 * 6 + ((((360 - (k * seg + seg / 2)) - norm) % 360) + 360) % 360 + (Math.random() - 0.5) * seg * 0.55;
+  const dur = reduced ? 400 : 5600; const t0 = performance.now();
+  const ease = (x) => 1 - Math.pow(1 - x, 4);
+  let lastSeg = -1;
+  SFX.riser(1.2);
+  await new Promise((done) => {
+    const step = (now) => {
+      const x = clamp((now - t0) / dur, 0, 1); const a = from + (target - from) * ease(x); wheelAngle = a;
+      if (rot) rot.setAttribute("transform", `rotate(${a.toFixed(2)})`);
+      const under = Math.floor((((360 - (a % 360)) % 360) + 360) % 360 / seg);
+      if (under !== lastSeg) { lastSeg = under; wheelTick(); if (ptr && !reduced) ptr.animate([{ transform: "translateX(-50%) rotate(-24deg)" }, { transform: "translateX(-50%) rotate(0deg)" }], { duration: 160, easing: "ease-out" }); }
+      if (x < 1) requestAnimationFrame(step); else done();
+    };
+    requestAnimationFrame(step);
+  });
+  if (!game || game.wheelOpen !== st) return;
+  const w = WHEEL[k];
+  st.stage = "done"; save(); broadcast();
+  SFX.stamp(); FX.flash("#fff", 300, 0.4); FX.burstEl($(".wh"), { n: 110, speed: 13 }); FX.shake(12, 420);
+  const eff = wheelEffect(w.id, t.id, JSON.parse(JSON.stringify(game.teams)));
+  const res = $("#whres"); if (res) { res.innerHTML = `<b>${esc(w.t)}</b><span>${esc(eff.text)}</span>`; res.animate([{ transform: "scale(.6)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 450, easing: "cubic-bezier(.2,.9,.3,1.4)" }); }
+  const f2 = $("#whfoot"); if (f2 && token === renderToken) f2.innerHTML = `<button class="btn primary big" data-act="wheelApply" data-primary>Weiter zum Höhenprofil ${I.arrow}</button>`;
+  say(`${w.t}! ${eff.text}`);
+}
+function wheelTick() { const x = Sound._x(); if (!x.ok()) return; const t = x.ctx.currentTime; x.pluck(2093, t, 0.12, x.master, 0.08); x.noise(t, 0.02, 0.12, "highpass", 5000, 0.8); }
+function wheelApply() {
+  const st = game && game.wheelOpen; if (!st || st.stage !== "done") return;
+  const t = teamById(st.team); const w = WHEEL.find((x) => x.id === st.res);
+  game.prevScores = Object.fromEntries(game.teams.map((x) => [x.id, x.score]));
+  const eff = wheelEffect(w.id, t.id, game.teams);
+  game.wheelDone = game.wheelDone || {}; game.wheelDone[game.r] = { id: w.id, team: t.id, text: eff.text };
+  game.wheelOpen = null; save();
+  document.getElementById("wheelov")?.remove();
+  FX.wipe(() => render(), [PAL.safran, PAL.hibiskus]);
+}
+function wheelClose() {
+  if (!game) return; if (game.wheelOpen && game.wheelOpen.stage === "spin") return;
+  if (game.wheelOpen && game.wheelOpen.stage === "done") return wheelApply();
+  game.wheelOpen = null; game.wheelDone = game.wheelDone || {}; game.wheelDone[game.r] = { id: "skip" }; save();
+  document.getElementById("wheelov")?.remove(); render();
+}
+
+/* ---------- Phones: opening, wheel, music box ---------- */
+{
+  const pf = phoneFX;
+  phoneFX = function (st) {
+    pf(st);
+    if (st.ph === "opening" && st.op && st.op === P.team && PS.opf !== st.gid + st.op) {
+      PS.opf = st.gid + st.op; const h = myHost(); const tm = h && h.presence.teams.find((x) => x.id === P.team);
+      FX.flash(tm ? animal(tm.a).color : PAL.safran, 650, 0.6); FX.burst(innerWidth / 2, innerHeight * 0.4, { n: 90, speed: 11 }); vibrate([80, 60, 80, 60, 260]);
+    }
+    if (st.wh && st.wh.s === "done" && PS.whf !== st.gid + ":" + st.r) {
+      PS.whf = st.gid + ":" + st.r;
+      if (st.wh.t === P.team) { FX.flash(PAL.safran, 500, 0.5); FX.burst(innerWidth / 2, innerHeight * 0.35, { n: 70 }); vibrate([50, 40, 50, 40, 180]); }
+    }
+  };
+}
+{
+  const olp = onLivePeers;
+  onLivePeers = function () {
+    olp();
+    const st = game && game.wheelOpen;
+    if (view === "game" && st && st.stage === "ready" && game.mode === "live") {
+      const want = game.id + ":" + game.r;
+      if (livePlayers().some((p) => p.presence.team === st.team && p.presence.whs === want)) wheelSpin();
+    }
+  };
+}
+
+/* ---------- New actions ---------- */
+Object.assign(A, {
+  famOpen() { famModal(); },
+  famDone() { closeModal(); famEnable(); if (view === "setup") render(); },
+  famAdd(b) { const it = famNormalize({ items: [{ t: b.dataset.t }] }).items[0]; FAM.items.push(it); famSave(); famRerender(); const box = $(`.fam-item[data-id="${it.id}"] textarea`); box?.focus(); box?.scrollIntoView({ block: "nearest" }); },
+  famDel(b) { const id = b.dataset.id; FAM.items = FAM.items.filter((x) => x.id !== id); delete IMG["fam_" + id]; famSave(); famRerender(); },
+  famAddName() { const i = $("#famname"); const v = (i && i.value || "").trim().slice(0, 30); if (!v) return; if (!famNames().some((n) => n.toLowerCase() === v.toLowerCase())) FAM.names.push(v); i.value = ""; famSave(); famRerender(); i.focus(); },
+  famDelName(b) { const n = b.dataset.n; FAM.names = FAM.names.filter((x) => x !== n); famSave(); famRerender(); },
+  famExport() { famExport(); },
+  famToggle() { setup.rounds = setup.rounds.includes("familie") ? setup.rounds.filter((x) => x !== "familie") : [...setup.rounds, "familie"]; saveSetup(); render(); },
+  xopt(b) { const k = b.dataset.k; if (k === "voice") { setup.voice = !(setup.voice === true); if (setup.voice) Voice.say("Hallo! Ich bin heute eure Moderator-Stimme.", { force: true }); } else setup[k] = setup[k] === false; saveSetup(); render(); },
+  voiceTest() { Voice.say("Willkommen zur großen Gipfelquiz-Show! Frage eins: Wie hoch ist der Kilimandscharo?", { force: true }); },
+  voicePick(b) { Voice.choose(b.value); Voice.say("So klinge ich.", { force: true }); },
+  opSkip() { opShowAll(); },
+  opGo() { if (!game) return; game.opTeam = null; FX.wipe(() => { game.phase = "intro"; save(); render(); }, [PAL.safran, PAL.udongo]); },
+  wheel() { wheelOpen(); },
+  wheelSpin() { wheelSpin(); },
+  wheelApply() { wheelApply(); },
+  wheelClose() { wheelClose(); },
+  melPlay() { const { Q } = current(); playMelodyQ(Q); },
+  pSpin() { const h = myHost(); const st = h && h.presence.st; if (!st || !st.wh || st.wh.t !== P.team || st.wh.s !== "ready") return; PS.whs = st.gid + ":" + (st.r - 1); playerPresence(); vibrate(60); PS.key = ""; render(); }
+});
+// the voice picker is a <select>: its change event carries the choice
+document.addEventListener("change", (e) => { if (e.target && e.target.id === "voicepick") A.voicePick(e.target); });
 
 
 /* ---------- Boot (keeps state across live updates of the page) ---------- */

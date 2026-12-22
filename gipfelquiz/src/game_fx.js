@@ -285,7 +285,7 @@ const FX = (() => {
     el.remove();
   }
   function pulse(el, color) { if (!el || reduced) return; el.animate([{ transform: "scale(1)", filter: "brightness(1)" }, { transform: "scale(1.12)", filter: "brightness(1.6)" }, { transform: "scale(1)", filter: "brightness(1)" }], { duration: 520, easing: "cubic-bezier(.2,.9,.3,1.3)" }); ringEl(el, color || PAL.good, 60); }
-  function clear() { $$(".callout, .flytext, .qbig, .roundslam, .cdim").forEach((e) => e.remove()); P.length = 0; }
+  function clear() { $$(".callout, .flytext, .qbig, .roundslam, .cdim, .wheelov, .mnote").forEach((e) => e.remove()); P.length = 0; }
   return { burst, burstEl, ring, ringEl, firework, fireworksShow, shake, flash, callout, flyText, wipe, pulse, clear, mid };
 })();
 
@@ -338,7 +338,7 @@ const AWARDS = [
   { t: "Blitzmerker", icon: "bolt", d: (s) => `${s.fast}× am schnellsten richtig`, v: (s) => s.fast },
   { t: "Serienkletterer", icon: "fire", d: (s) => `${s.best} richtige Antworten am Stück`, v: (s) => (s.best >= 3 ? s.best : 0) },
   { t: "Schätzmeister", icon: "target", d: (s) => `${s.est}× am nächsten dran`, v: (s) => s.est },
-  { t: "Adlerauge", icon: "eye", d: (s) => `${fmt(s.zoom)} m in der Zoom-Safari`, v: (s) => s.zoom },
+  { t: "Adlerauge", icon: "eye", d: (s) => `${fmt(s.zoom)} m bei den Bilderrätseln`, v: (s) => s.zoom },
   { t: "Rückenwind-Profi", icon: "wind", d: () => "Den Joker genau richtig eingesetzt", v: (s) => s.jok },
   { t: "Comeback des Abends", icon: "up", d: (s) => `${s.cb} ${s.cb === 1 ? "Platz" : "Plätze"} nach oben geklettert`, v: (s) => s.cb || 0 },
   { t: "Raketenstart", icon: "rocket", d: (s) => `+${fmt(s.big)} m mit einer einzigen Antwort`, v: (s) => s.big },
@@ -391,10 +391,14 @@ function questionIntro(start) {
   document.body.appendChild(big);
   SFX.impact(); FX.shake(5, 300);
   const readMs = kind === "zoom" ? 1700 : kind === "final" ? 3800 : clamp(1700 + Q.q.length * 24, 2200, 4200);
+  // the moderator voice reads the question; the answers wait until it is done
+  const spoken = Q.mel ? `Frage ${game.i + 1}. Hört gut zu: Welche Melodie spielt die Spieluhr?` : p.round === "final" ? (game.tiebreak ? `Stechfrage! ${Q.q}` : `Die Finalfrage: ${Q.q}`) : `Frage ${game.i + 1}. ${Q.q}`;
+  const voiced = Voice.on; const barMs = voiced ? clamp(1100 + spoken.length * 66, readMs, 14000) : readMs;
   big.animate([{ opacity: 0, transform: "translate(-50%, -50%) scale(.8)" }, { opacity: 1, transform: "translate(-50%, -50%) scale(1)" }], { duration: 380, easing: "cubic-bezier(.2,.9,.3,1.25)", fill: "forwards" });
-  $(".qbig-bar i", big).animate([{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }], { duration: readMs, easing: "linear", fill: "forwards" });
+  $(".qbig-bar i", big).animate([{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }], { duration: barMs, easing: "linear", fill: "forwards" });
   const token = renderToken;
-  setTimeout(() => {
+  const words = voiced ? say(spoken) : Promise.resolve();
+  Promise.all([sleep(readMs), Promise.race([words, sleep(15000)])]).then(() => {
     if (token !== renderToken) { big.remove(); return; }
     big.animate([{ opacity: 1, transform: "translate(-50%, -50%) scale(1)" }, { opacity: 0, transform: "translate(-50%, -64%) scale(.7)" }], { duration: 320, easing: "ease-in", fill: "forwards" }).onfinish = () => big.remove();
     scr.classList.remove("prep");
@@ -407,7 +411,7 @@ function questionIntro(start) {
     $$(".timer, .qfoot", scr).forEach((el) => el.animate([{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "none" }], { duration: 420, delay: 380, easing: "cubic-bezier(.2,.9,.3,1.4)", fill: "backwards" }));
     SFX.go();
     start();
-  }, readMs);
+  });
 }
 
 /* ---------- Reveal: suspense, the big moment, points flying to the teams ---------- */
@@ -426,6 +430,13 @@ async function revealFX(kind, gains, prevLeader, info) {
   if (ct && kind !== "est") { FX.flash("#fff", 300, 0.32); FX.burstEl(ct, { n: 90, speed: 12 }); FX.ringEl(ct, "#fff"); FX.shake(9, 380); SFX.stamp(); if (!$(".stamp", ct)) ct.insertAdjacentHTML("beforeend", `<span class="stamp">Richtig!</span>`); }
   if (kind === "est") { const win = $(".estline .pin.win"); if (win) setTimeout(() => { if (alive()) { FX.burstEl(win, { n: 60, speed: 9 }); SFX.stamp(); } }, 1250); }
   $$("#tiles .tile:not(.correct)").forEach((el, i) => setTimeout(() => { if (alive() && i === 0) SFX.thud(); }, 260));
+  if (Voice.on) {
+    const { Q } = current(); let line = "";
+    if (kind === "tf") line = cur.correct === 0 ? "Das ist wahr!" : "Das ist falsch!";
+    else if (kind === "est") line = `Richtig ist: ${String(Q.a).replace(".", ",")}${Q.u ? " " + Q.u : ""}.`;
+    else { const l = optLabels(kind, Q, cur)[cur.correct]; line = `Richtig ist: ${Q.flags ? FLAG_NAMES[l] || l : l}!`; }
+    setTimeout(() => { if (alive()) say(line); }, kind === "est" ? 900 : 350);
+  }
   await sleep(kind === "est" ? 1500 : 650); if (!alive()) return;
   const teams = activeTeams(); const n = teams.length;
   const right = info.correct;
@@ -448,7 +459,7 @@ async function revealFX(kind, gains, prevLeader, info) {
   const hot = teams.filter((t) => (gains[t.id] || 0) > 0 && MILESTONES.includes(statOf(t.id).streak)).sort((a, b) => statOf(b.id).streak - statOf(a.id).streak)[0];
   if (hot) { if (!(await FX.callout(`${statOf(hot.id).streak}er-Serie!`, { kicker: hot.name, sub: "brennt gerade richtig!", cls: "co-fire", sound: SFX.streak }))) return; }
   const now = leaderId();
-  if (prevLeader && now && prevLeader !== now) await FX.callout("Führungswechsel!", { kicker: teamById(now).name, sub: "übernimmt die Spitze", sound: SFX.sting, cls: "co-gold" });
+  if (prevLeader && now && prevLeader !== now) { say(`${teamById(now).name} übernimmt die Führung!`); await FX.callout("Führungswechsel!", { kicker: teamById(now).name, sub: "übernimmt die Spitze", sound: SFX.sting, cls: "co-gold" }); }
 }
 
 /* ---------- Round intro: the big title slam ---------- */
@@ -461,6 +472,7 @@ function introFX(R, isFinal) {
   document.body.appendChild(big);
   at(d, () => SFX.whip());
   at(d + 300, () => { SFX.boom(); FX.shake(isFinal ? 18 : 12, 480); FX.flash(isFinal ? "#FF6A3C" : "#FFF3D6", 320, 0.35); });
+  at(d + 700, () => say(isFinal ? "Das große Finale: der Gipfelsturm!" : `Runde ${game.r + 1}: ${R.title}! ${/[.!?]$/.test(R.sub) ? R.sub : R.sub + "."}`));
   const bl = (v) => (lowFX() ? {} : { filter: `blur(${v}px)` });
   big.animate([
     { transform: "translate(-50%, -50%) scale(3)", opacity: 0, ...bl(16) },
@@ -536,6 +548,11 @@ function boardFX(prev) {
     });
     if (rows.some((r) => $(".delta", r))) SFX.whip();
     const p = game.plan[game.r];
+    if (list.length) {
+      const top = list.filter((x) => x.rank === 1);
+      say(p.round === "final" ? (top.length > 1 ? "Endstand: Gleichstand an der Spitze!" : `Endstand am Berg! ${top[0].t.name} steht ganz oben.`)
+        : top.length > 1 ? `Nach Runde ${game.r + 1} liegen ${top.map((x) => x.t.name).join(" und ")} gemeinsam vorne.` : `Nach Runde ${game.r + 1} führt ${top[0].t.name} mit ${spokenM(top[0].t.score)}.`);
+    }
     if (p.round === "final") { await FX.callout(lid ? "Endstand!" : "Gleichstand!", { kicker: lid ? `${teamById(lid).name} ganz oben` : "an der Spitze", cls: "co-gold", sound: SFX.sting }); }
     else if (lid && before && before !== lid) await FX.callout("Neue Führung!", { kicker: teamById(lid).name, sub: "klettert an die Spitze", sound: SFX.sting, cls: "co-gold" });
     else if (list.length > 1 && list[0].t.score - list[1].t.score <= game.unit) await FX.callout("Kopf-an-Kopf!", { sub: `${list[0].t.name} und ${list[1].t.name} trennen nur ${fmt(list[0].t.score - list[1].t.score)} m`, sound: SFX.sting });
@@ -551,7 +568,7 @@ function viewPodium() {
   const cols = order.map((x) => {
     const place = x === list[0] ? 1 : x === list[1] ? 2 : 3;
     const [c1, c2] = place === 1 ? [PAL.safran, PAL.udongo] : place === 2 ? [PAL.theluji, PAL.mawingu] : [PAL.udongo, PAL.safran];
-    return `<div class="pcol p${place} ${reduced ? "show" : ""}" style="--tc:${teamColor(x.t)}"><span class="crown">${I.crown}</span><img class="pav" src="${avatarSrc(x.t)}" alt=""><span class="pn">${esc(x.t.name)}</span><span class="pm">${esc(x.t.members)}</span><span class="pa">${fmt(x.t.score)} m</span>
+    return `<div class="pcol p${place} ${reduced ? "show" : ""}" style="--tc:${teamColor(x.t)}"><span class="crown">${I.crown}</span><span class="pav-w"><img class="pav" src="${avatarSrc(x.t)}" alt="">${hatHTML}</span><span class="pn">${esc(x.t.name)}</span><span class="pm">${esc(x.t.members)}</span><span class="pa">${fmt(x.t.score)} m</span>
       <div class="pblock" style="--c1:${c1};background-image:${kangaPattern(c1, c2)}"><span>${x.rank}</span></div></div>`;
   }).join("");
   const others = list.slice(3).map((x) => `<span class="rchip" style="--tc:${teamColor(x.t)};--n:0"><img src="${avatarSrc(x.t)}" alt=""><span>${x.rank}. ${esc(x.t.name)}</span><b>${fmt(x.t.score)} m</b></span>`).join("");
@@ -569,18 +586,24 @@ function viewPodium() {
 async function ceremony(list) {
   const token = renderToken; const alive = () => token === renderToken;
   SFX.boom(); FX.shake(10, 420);
-  await sleep(1000); if (!alive()) return;
+  const nameOf = (place) => { const x = place === 1 ? list[0] : place === 2 ? list[1] : list[2]; return x ? x.t.name : ""; };
+  const intro = say("Und jetzt: die Siegerehrung!");
+  await Promise.all([sleep(1000), Promise.race([intro, sleep(4000)])]); if (!alive()) return;
   for (const n of [3, 2]) {
     const el = $(".pcol.p" + n); if (!el) continue;
-    Sound.drumroll(0.95); await sleep(1000); if (!alive()) return;
+    Sound.drumroll(0.95); const v = say(`Platz ${n === 3 ? "drei" : "zwei"}:`); await Promise.all([sleep(1000), Promise.race([v, sleep(3000)])]); if (!alive()) return;
     el.classList.add("show"); document.body.classList.add("spot-" + n);
     SFX.impact(); FX.shake(8, 360); FX.burstEl($(".pav", el), { n: 36, speed: 7 }); SFX.applause(1.8);
-    await sleep(1300); if (!alive()) return;
+    const v2 = say(`${nameOf(n)}!`); await Promise.all([sleep(1300), Promise.race([v2, sleep(3000)])]); if (!alive()) return;
   }
   const p1 = $(".pcol.p1"); if (!p1) return;
+  const top1 = list.filter((x) => x.rank === 1);
+  const v1 = say(top1.length > 1 ? "Und ganz oben stehen gemeinsam …" : "Und die Gipfelstürmer des Abends sind …");
   SFX.heartbeat(); await sleep(750); SFX.heartbeat(); await sleep(650); if (!alive()) return;
+  await Promise.race([v1, sleep(3000)]); if (!alive()) return;
   SFX.riser(2.2); Sound.drumroll(2.2); await sleep(2300); if (!alive()) return;
   p1.classList.add("show"); document.body.classList.add("spot-1");
+  say(`${top1.map((x) => x.t.name).join(" und ")}! Herzlichen Glückwunsch!`);
   game.cerDone = true; broadcast();
   FX.flash("#fff", 450, 0.85); FX.shake(20, 650); SFX.boom(); Sound.fanfare(); SFX.applause(5);
   FX.burstEl($(".pav", p1), { n: 160, speed: 14 }); FX.fireworksShow(10); Confetti.fire(9);
@@ -601,7 +624,7 @@ function viewAwards() {
   const names = winners.map((t) => `<b>${esc(t.name)}</b>${t.members ? ` (${esc(t.members)})` : ""}`).join(" und ");
   const verb = winners.length > 1 ? "haben" : "hat";
   const height = w.score > SUMMIT ? `eine Höhe von <b>${fmt(w.score)} m</b> erreicht ${verb} – sogar höher als der Uhuru Peak, das Dach Afrikas` : w.score === SUMMIT ? `den Uhuru Peak auf <b>5.895 m</b> erreicht ${verb} – das Dach Afrikas` : `eine Höhe von <b>${fmt(w.score)} m</b> erreicht ${verb} – nur noch ${fmt(SUMMIT - w.score)} m bis zum Uhuru Peak`;
-  const cards = list.map(({ t, rank }, i) => { const a = aw[t.id] || FALLBACK_AWARDS[0]; return `<div class="award" style="--tc:${teamColor(t)};--n:${i}"><div class="award-in"><img class="award-av" src="${avatarSrc(t)}" alt=""><span class="award-ic">${AI[a.icon] || AI.heart}</span><b class="award-t">${esc(a.t)}</b><span class="award-team">${esc(t.name)} · Platz ${rank}</span><span class="award-d">${esc(a.d)}</span></div></div>`; }).join("");
+  const cards = list.map(({ t, rank }, i) => { const a = aw[t.id] || FALLBACK_AWARDS[0]; return `<div class="award" style="--tc:${teamColor(t)};--n:${i}"><div class="award-in"><span class="award-avw"><img class="award-av" src="${avatarSrc(t)}" alt="">${hatHTML}</span><span class="award-ic">${AI[a.icon] || AI.heart}</span><b class="award-t">${esc(a.t)}</b><span class="award-team">${esc(t.name)} · Platz ${rank}</span><span class="award-d">${esc(a.d)}</span></div></div>`; }).join("");
   const cols = list.length <= 4 ? list.length : 3;
   mount(`<section class="screen awards-screen">
     <header class="topbar" style="width:100%;justify-content:flex-end">${ctrls()}</header>

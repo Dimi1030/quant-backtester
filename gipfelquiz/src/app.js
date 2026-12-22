@@ -36,7 +36,7 @@ const CAMPS = [
   { n: "Marangu Gate", a: 1870 }, { n: "Mandara Hut", a: 2700 }, { n: "Horombo Hut", a: 3720 },
   { n: "Kibo Hut", a: 4700 }, { n: "Gilman’s Point", a: 5685 }, { n: "Uhuru Peak", a: 5895 }
 ];
-const KIND_LABEL = { mc: "Vier Antworten", tf: "Wahr oder falsch", est: "Schätzfragen", zoom: "Bilderrätsel", final: "Finale mit Einsatz" };
+const KIND_LABEL = { mc: "Vier Antworten", tf: "Wahr oder falsch", est: "Schätzfragen", zoom: "Bilderrätsel", final: "Finale mit Einsatz", mix: "Fotos & Fragen" };
 const SAVE_KEY = "gipfelquiz.game.v2", SETUP_KEY = "gipfelquiz.setup.v2", SEEN_KEY = "gipfelquiz.seen.v1", PLAYER_KEY = "gipfelquiz.player.v1";
 
 /* ---------- Small helpers ---------- */
@@ -45,6 +45,8 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt = (n) => Math.round(n).toLocaleString("de-DE");
 const fmtNum = (n) => (Math.abs(n) < 100 && n % 1 ? n.toLocaleString("de-DE", { maximumFractionDigits: 1 }) : fmt(n));
+// estimates: a year like 1968 is written without the thousands point
+const fmtEst = (n, Q) => (Number.isInteger(n) && n >= 1000 && n <= 2999 && (!Q.u || /jahr/i.test(Q.u)) ? String(n) : fmtNum(n));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const round10 = (v) => Math.round(v / 10) * 10;
@@ -177,6 +179,9 @@ const Sound = (() => {
     if (i === 3 || i === 7) noise(t, 0.05, 0.05, "bandpass", 1800, 1.4, musicBus);
     noise(t, 0.035, i % 2 ? 0.05 : 0.025, "highpass", 7000, 0.7, musicBus);
     if (urgent) noise(t + EIGHTH / 2, 0.03, 0.04, "highpass", 8000, 0.7, musicBus);
+    // sleigh bells: it is the Christmas edition
+    noise(t, 0.09, i % 2 ? 0.02 : 0.034, "bandpass", 7400, 5, musicBus); noise(t + 0.012, 0.07, i % 2 ? 0.012 : 0.022, "bandpass", 9600, 6, musicBus);
+    if (i === 2 || i === 6) for (let k = 1; k < 4; k++) noise(t + k * EIGHTH / 4, 0.05, 0.018, "bandpass", 8200, 5, musicBus);
   }
   function schedule() { while (nextT < ctx.currentTime + 0.14) { playStep(step, nextT); nextT += EIGHTH; step = (step + 1) % 32; } }
   return {
@@ -418,6 +423,7 @@ function climberSVG(t, i, x, y) {
     <g class="balloon" opacity="0" transform="scale(.62)"><path d="M0 -112 C-34 -112 -40 -74 -24 -52 L-11 -34 L11 -34 L24 -52 C40 -74 34 -112 0 -112 Z" fill="${c}"/><path d="M0 -112 C-12 -100 -12 -54 -6 -34 M0 -112 C12 -100 12 -54 6 -34" stroke="rgba(13,19,48,.35)" stroke-width="4" fill="none"/><path d="M-11 -34 L-17 -20 M11 -34 L17 -20" stroke="${PAL.theluji}" stroke-width="2"/></g>
     <circle r="27" fill="${c}"/><circle r="23" fill="${PAL.usiku}"/>
     <image href="${avatarSrc(t)}" x="-23" y="-23" width="46" height="46" clip-path="url(#clipAv)" preserveAspectRatio="xMidYMid slice"/>
+    ${santaHatSVG()}
   </g>`;
 }
 function boardSVG(teams) {
@@ -456,12 +462,16 @@ function current() {
   const p = game.plan[game.r]; const R = roundById(p.round);
   let Q;
   if (p.round === "final") Q = game.tiebreak ? TIEBREAK : FINAL;
+  else if (p.round === "familie") Q = (game.fam || [])[p.qs[game.i]] || { k: "mc", q: "Diese Familienfrage fehlt leider.", o: ["–", "–", "–", "–"], f: "" };
   else Q = R.questions[p.qs[game.i]];
-  const kind = p.round === "final" ? (game.tiebreak ? "est" : "final") : R.kind;
+  const kind = p.round === "final" ? (game.tiebreak ? "est" : "final") : (Q && Q.k) || R.kind;
   return { p, R, Q, kind };
 }
-function roundPill(R, n) { return R.kind === "zoom" ? `${n} Bilder` : R.kind === "est" ? `${n} Schätzfragen` : R.kind === "tf" ? `${n} × Wahr/Falsch` : `${n} Fragen`; }
-function perRoundCount(R, per) { return Math.min(R.questions.length, per + (R.kind === "tf" ? 2 : R.kind === "zoom" ? 1 : 0)); }
+function roundPill(R, n) { return R.id === "hoeren" ? `${n} Melodien` : R.kind === "zoom" ? `${n} Bilder` : R.kind === "est" ? `${n} Schätzfragen` : R.kind === "tf" ? `${n} × Wahr/Falsch` : `${n} Fragen`; }
+function perRoundCount(R, per) {
+  if (R.id === "familie") return Math.min(R.questions.length, 20);
+  return Math.min(R.questions.length, per + (R.kind === "tf" ? 2 : R.kind === "zoom" || R.id === "hoeren" ? 1 : 0));
+}
 function calcUnit(q, live) { return clamp(round10((SUMMIT - BASE) / (Math.max(q, 1) * 0.72 * (live ? 1.25 : 1))), 50, 400); }
 function planStats(s) {
   let q = 0, sec = 0;
@@ -475,11 +485,12 @@ function planStats(s) {
   sec += 260;
   return { q, min: Math.max(10, Math.round(sec / 300) * 5), unit: calcUnit(q, s.mode === "live") };
 }
-function buildPlan(s) {
+function buildPlan(s, fam) {
   const seen = new Set(store.get(SEEN_KEY) || []);
   const plan = [];
   for (const R of ROUNDS) {
     if (!s.rounds.includes(R.id)) continue;
+    if (R.id === "familie") { if (fam && fam.length) plan.push({ round: "familie", qs: shuffle(fam.map((_, i) => i)) }); continue; }
     const n = perRoundCount(R, s.perRound);
     const idx = R.questions.map((_, i) => i);
     let pick = shuffle(idx.filter((i) => !seen.has(R.id + ":" + i)));
@@ -488,9 +499,9 @@ function buildPlan(s) {
   }
   plan.push({ round: "final", qs: [0] });
   // remember what was used so the next game brings fresh questions
-  const used = plan.flatMap((p) => p.qs.map((i) => p.round + ":" + i));
+  const used = plan.filter((p) => p.round !== "familie").flatMap((p) => p.qs.map((i) => p.round + ":" + i));
   const all = new Set([...seen, ...used]);
-  for (const R of ROUNDS) { const keys = R.questions.map((_, i) => R.id + ":" + i); if (keys.every((k) => all.has(k))) keys.forEach((k) => { if (!used.includes(k)) all.delete(k); }); }
+  for (const R of ROUNDS) { if (R.id === "familie") continue; const keys = R.questions.map((_, i) => R.id + ":" + i); if (keys.every((k) => all.has(k))) keys.forEach((k) => { if (!used.includes(k)) all.delete(k); }); }
   store.set(SEEN_KEY, [...all]);
   return plan;
 }
@@ -518,7 +529,7 @@ function topbar(showDots = true) {
   const n = p.qs.length;
   const dots = showDots && n > 1 ? `<div class="dots" aria-hidden="true">${p.qs.map((_, k) => `<i class="${k < game.i ? "done" : k === game.i ? "now" : ""}"></i>`).join("")}</div>` : "";
   const rk = rankMap(); const tied = allTied();
-  const ts = game.teams.map((t) => `<div class="ts" id="ts-${t.id}" style="--tc:${teamColor(t)};--p:${altPct(t.score)}%"><i class="rk ${rk[t.id] === 1 ? "first" : ""} ${tied ? "hide" : ""}">${rk[t.id]}</i><img src="${avatarSrc(t)}" alt=""><span><b>${esc(t.name)}</b><em>${fmt(t.score)} m</em></span></div>`).join("");
+  const ts = game.teams.map((t) => `<div class="ts" id="ts-${t.id}" style="--tc:${teamColor(t)};--p:${altPct(t.score)}%"><i class="rk ${rk[t.id] === 1 ? "first" : ""} ${tied ? "hide" : ""}">${rk[t.id]}</i><span class="av"><img src="${avatarSrc(t)}" alt="">${hatHTML}</span><span><b>${esc(t.name)}</b><em>${fmt(t.score)} m</em></span></div>`).join("");
   return `<header class="topbar">
     <div class="round-badge"><span class="sw" style="${roundStyle(R)}"></span><span><b>${esc(R.title)}</b><br><small>Runde ${game.r + 1} von ${game.plan.length}</small></span>${dots}</div>
     <div class="teamstrip">${ts}</div>${ctrls()}
@@ -541,6 +552,7 @@ function renderView() {
   if (view === "setup") return viewSetup();
   if (!game) { view = "title"; return viewTitle(); }
   switch (game.phase) {
+    case "opening": return viewOpening();
     case "intro": return viewIntro();
     case "wager": return viewWager();
     case "question": return viewQuestion();
@@ -583,7 +595,7 @@ function viewTitle() {
 function teamCard(t, i) {
   const a = animal(t.animal);
   return `<div class="tcard" style="--tc:${a.color}">
-    <button class="tcard-av" data-act="animal" data-i="${i}" aria-label="Tier von Team ${i + 1} wechseln" title="Tier wechseln"><img src="${avatarSrc(t)}" alt=""><span class="swap">${I.swap}</span></button>
+    <button class="tcard-av" data-act="animal" data-i="${i}" aria-label="Tier von Team ${i + 1} wechseln" title="Tier wechseln"><img src="${avatarSrc(t)}" alt="">${hatHTML}<span class="swap">${I.swap}</span></button>
     <div class="tcard-fields">
       <input class="tname" id="tname-${i}" data-i="${i}" data-field="name" value="${esc(t.name)}" maxlength="18" aria-label="Name von Team ${i + 1}" autocomplete="off">
       <span class="tcard-sub">${esc(a.de)} · ${ROUTES[i]}-Route <span class="devchip" id="dev-${t.id}"></span></span>
@@ -594,7 +606,7 @@ function teamCard(t, i) {
 function viewSetup() {
   setScene("dim");
   const st = planStats(setup);
-  const rows = ROUNDS.map((R) => {
+  const rows = ROUNDS.filter((R) => R.id !== "familie").map((R) => {
     const on = setup.rounds.includes(R.id); const [c1, c2] = roundColors(R);
     return `<button class="rrow-set" data-act="toggleRound" data-id="${R.id}" aria-pressed="${on}"><span class="chk">${I.check}</span><span class="swatch" style="background-color:${c1};background-image:${kangaPattern(c1, c2)}"></span><span><b>${esc(R.title)}</b><span class="s">${esc(R.sub)}</span></span><span class="kind">${roundPill(R, perRoundCount(R, setup.perRound))}</span></button>`;
   }).join("");
@@ -614,8 +626,10 @@ function viewSetup() {
         <p class="hint">Bei 12 Leuten passen 4 Teams à 3 – am besten Jung und Alt gemischt. Tippt auf ein Tier, um es zu tauschen.</p>
         <div class="team-cards">${setup.teams.map(teamCard).join("")}</div>
         ${setup.mode === "live" ? liveBoxHTML() : ""}
+        <div class="opts showopts">${showOptsHTML()}</div>
       </div>
       <div class="panel">
+        ${famCardHTML()}
         <h3>Route</h3>
         <div class="round-list">${rows}</div>
         <div class="opts">
@@ -725,11 +739,12 @@ function viewQuestion() {
   const pic = imgSrc(Q.img);
   let main;
   if (kind === "zoom") {
-    main = `<div class="qmain zoom"><div class="zoomframe" id="zframe"><img id="zimg" src="${pic}" alt="Bildausschnitt"><span class="zlens" id="zlens"></span></div>
+    main = `<div class="qmain zoom"><div class="zoomframe ${Q.px ? "px" : ""}" id="zframe">${Q.px ? `<canvas id="zcv" aria-label="Foto, das immer schärfer wird"></canvas>` : ""}<img id="zimg" src="${pic}" alt="Bildausschnitt"><span class="zlens" id="zlens"></span></div>
       <div class="qcol"><div class="qhead"><div><p class="qkicker">${kicker}</p><h2 class="qtext">${esc(Q.q)}</h2></div>${timerHTML(total)}</div>${tilesHTML(kind, Q, cur)}</div></div>`;
   } else {
-    const unit = kind === "est" ? `<span class="qunit">Antwort in ${esc(Q.u)}</span>` : "";
-    main = `<div class="qmain ${pic ? "has-img" : ""}">${pic ? `<figure class="qimg" id="qimg"><img src="${pic}" alt="" style="${posOf(Q.img)}"></figure>` : ""}
+    const unit = kind === "est" ? `<span class="qunit">${Q.u ? `Antwort in ${esc(Q.u)}` : "Antwort als Zahl"}</span>` : "";
+    const fig = Q.mel ? melodyFigureHTML() : pic ? `<figure class="qimg" id="qimg"><img src="${pic}" alt="" style="${posOf(Q.img)}"></figure>` : "";
+    main = `<div class="qmain ${fig ? "has-img" : ""}">${fig}
       <div class="qcol"><div class="qhead"><div><p class="qkicker">${kicker}</p><h2 class="qtext">${esc(Q.q)}</h2>${unit}</div>${timerHTML(total)}</div>${tilesHTML(kind, Q, cur)}${kind === "est" ? `<div id="estline"></div>` : ""}</div></div>`;
   }
   mount(`<section class="screen q q-${kind}">${topbar(true)}${main}<div class="qfoot" id="qfoot"></div></section>`);
@@ -741,6 +756,7 @@ function viewQuestion() {
   renderFoot();
   const go = () => {
     startTimer(cur.remaining ?? total, total, kind);
+    if (Q.mel) playMelodyQ(Q);
     if (modalOpen && timer && timer.running) { togglePause(); const m = $("#modal"); if (m) m.dataset.resume = "1"; }
     if (game.mode === "live" && activeTeams().every(answered)) stopTimeEarly();
   };
@@ -753,6 +769,7 @@ function setupZoom(Q) {
   applyZoom(game.cur.stage === "run" ? (game.cur.remaining ?? 30) / 30 : 0, Q);
 }
 function applyZoom(remainingFrac, Q) {
+  if (Q.px) return applyPixel(remainingFrac, Q);
   const im = $("#zimg"); if (!im) return;
   const Z = Q.z || 6;
   const prog = clamp((1 - remainingFrac) / 0.85, 0, 1);
@@ -959,7 +976,7 @@ async function reveal() {
   cur.stage = "revealing";
   $("#revealbtn")?.setAttribute("disabled", "");
   finishTimerVisual();
-  if (kind === "zoom") { const im = $("#zimg"); if (im) { im.style.transition = "transform 1.1s cubic-bezier(.2,.8,.2,1)"; im.style.transform = "translate(0%, 0%) scale(1)"; } const l = $("#zlens"); if (l) l.textContent = "Ganzes Bild"; }
+  if (kind === "zoom") { const Qz = current().Q; if (Qz.px) applyPixel(0, Qz); const im = $("#zimg"); if (im) { im.style.transition = "transform 1.1s cubic-bezier(.2,.8,.2,1)"; im.style.transform = "translate(0%, 0%) scale(1)"; } const l = $("#zlens"); if (l) l.textContent = "Ganzes Bild"; }
   const prevLeader = leaderId();
   await revealSuspense(kind);
   if (game.cur !== cur) return;
@@ -977,7 +994,8 @@ function renderRevealed(animate) {
   paintPicks();
   const tiles = $("#tiles");
   if (tiles) { tiles.classList.add("revealed"); const ct = $("#tile-" + cur.correct); if (ct) { ct.classList.add("correct"); if (!$(".mark", ct)) ct.insertAdjacentHTML("beforeend", `<span class="mark">${I.check}</span>`); } }
-  if (kind === "zoom") { const im = $("#zimg"); if (im && !animate) im.style.transform = "translate(0%, 0%) scale(1)"; const l = $("#zlens"); if (l) l.textContent = "Ganzes Bild"; }
+  if (kind === "zoom") { if (Q.px) applyPixel(0, Q); const im = $("#zimg"); if (im && !animate) im.style.transform = "translate(0%, 0%) scale(1)"; const l = $("#zlens"); if (l) l.textContent = "Ganzes Bild"; }
+  if (Q.mel && animate) { const tk = renderToken; setTimeout(() => { if (tk === renderToken) playMelodyQ(Q); }, 1700); }
   if (kind === "est") renderEstLine(Q);
   if (Q.ri && IMG[Q.ri]) {
     const fig = $("#qimg");
@@ -993,12 +1011,12 @@ function renderRevealed(animate) {
     let txt, cls;
     if (kind === "final") { const w = game.wagers?.[t.id] ?? 0; txt = d > 0 ? `+${fmt(d)} m` : d < 0 ? `−${fmt(-d)} m` : w ? "0 m" : "0 m"; cls = d > 0 ? "good" : d < 0 ? "neg" : "bad"; }
     else { txt = d > 0 ? `+${fmt(d)} m` : "0 m"; cls = d > 0 ? "good" : "bad"; }
-    if (kind === "est") { const v = parseNum(cur.est[t.id]); if (Number.isFinite(v)) txt += ` · ${fmtNum(v)} ${Q.u}`; }
+    if (kind === "est") { const v = parseNum(cur.est[t.id]); if (Number.isFinite(v)) txt += ` · ${fmtEst(v, Q)}${Q.u ? " " + Q.u : ""}`; }
     return `<span class="rchip" data-team="${t.id}" style="--tc:${teamColor(t)};--n:${n}"><img src="${avatarSrc(t)}" alt=""><span>${esc(t.name)}</span><b class="res ${cls}">${txt}</b></span>`;
   }).join("");
   const isLastQ = game.i >= current().p.qs.length - 1;
   const nextLabel = game.phase === "question" && current().p.round === "final" ? (game.tiebreak ? "Zur Siegerehrung" : "Zum Gipfel-Höhenprofil") : isLastQ ? "Zum Höhenprofil" : "Nächste Frage";
-  const answerLine = kind === "est" ? `Richtig: <b>${fmtNum(Q.a)} ${esc(Q.u)}</b>. ` : "";
+  const answerLine = kind === "est" ? `Richtig: <b>${fmtEst(Q.a, Q)}${Q.u ? " " + esc(Q.u) : ""}</b>. ` : "";
   const foot = $("#qfoot");
   if (foot) foot.innerHTML = `<div class="fact"><span class="bulb">${I.bulb}</span>
       <div><p class="label">Wusstest du?</p><p class="t">${answerLine}${esc(Q.f)}</p><div class="results" style="margin-top:.6rem">${chips}</div></div>
@@ -1020,8 +1038,8 @@ function renderEstLine(Q) {
   for (const x of sorted) { x.p = Math.max(pos(x.v), prev + 9); prev = x.p; }
   const over = prev - 100; if (over > 0) sorted.forEach((x) => (x.p -= over * (x.p / (prev || 1))));
   box.innerHTML = `<div class="estline"><div class="axis"></div>
-    ${sorted.map((x, n) => `<div class="pin ${gains[x.t.id] > 0 ? "win" : ""}" data-team="${x.t.id}" style="left:${clamp(x.p, 3, 97)}%;--tc:${teamColor(x.t)};--n:${n}"><img src="${avatarSrc(x.t)}" alt=""><span>${fmtNum(x.v)}</span></div>`).join("")}
-    <div class="truth" style="left:${clamp(pos(Q.a), 4, 96)}%"><b>${fmtNum(Q.a)} ${esc(Q.u)}</b></div></div>`;
+    ${sorted.map((x, n) => `<div class="pin ${gains[x.t.id] > 0 ? "win" : ""}" data-team="${x.t.id}" style="left:${clamp(x.p, 3, 97)}%;--tc:${teamColor(x.t)};--n:${n}"><img src="${avatarSrc(x.t)}" alt=""><span>${fmtEst(x.v, Q)}</span></div>`).join("")}
+    <div class="truth" style="left:${clamp(pos(Q.a), 4, 96)}%"><b>${fmtEst(Q.a, Q)}${Q.u ? " " + esc(Q.u) : ""}</b></div></div>`;
 }
 function nextStep() {
   const p = game.plan[game.r];
@@ -1046,13 +1064,16 @@ function viewBoard() {
     const d = t.score - (prev[t.id] ?? BASE);
     const nextCamp = CAMPS.find((c) => c.a > t.score);
     const camp = t.score > SUMMIT ? "Über dem Gipfel – im Ballon!" : t.score === SUMMIT ? "Auf dem Gipfel!" : `noch ${fmt(nextCamp.a - t.score)} m bis ${nextCamp.n}`;
-    return `<div class="rrow ${rank === 1 ? "first" : ""}" data-team="${t.id}" style="--tc:${teamColor(t)};--n:${n}"><span class="pos">${rank}</span><img src="${avatarSrc(t)}" alt=""><span class="nm"><b>${esc(t.name)}</b><span>${esc(t.members || animal(t.animal).de)} · ${esc(camp)}</span></span><span class="alt"><b data-count="${t.score}" data-from="${prev[t.id] ?? BASE}">${fmt(prev[t.id] ?? BASE)} m</b><span class="${d > 0 ? "" : d < 0 ? "neg" : "zero"}">${d > 0 ? "+" + fmt(d) : d < 0 ? "−" + fmt(-d) : "±0"} m</span></span></div>`;
+    return `<div class="rrow ${rank === 1 ? "first" : ""}" data-team="${t.id}" style="--tc:${teamColor(t)};--n:${n}"><span class="pos">${rank}</span><span class="av"><img src="${avatarSrc(t)}" alt="">${hatHTML}</span><span class="nm"><b>${esc(t.name)}</b><span>${esc(t.members || animal(t.animal).de)} · ${esc(camp)}</span></span><span class="alt"><b data-count="${t.score}" data-from="${prev[t.id] ?? BASE}">${fmt(prev[t.id] ?? BASE)} m</b><span class="${d > 0 ? "" : d < 0 ? "neg" : "zero"}">${d > 0 ? "+" + fmt(d) : d < 0 ? "−" + fmt(-d) : "±0"} m</span></span></div>`;
   }).join("");
   const nextP = game.plan[game.r + 1];
   let btn;
   if (isFinal) {
     const top = list.filter((x) => x.rank === 1);
     btn = top.length > 1 ? `<button class="btn primary big" data-act="tiebreak" data-primary>Gleichstand! Stechfrage ${I.arrow}</button>` : `<button class="btn primary big" data-act="podium" data-primary>Zur Siegerehrung ${I.arrow}</button>`;
+  } else if (wheelAvailable()) {
+    const wt = wheelTeam();
+    btn = `<button class="btn primary big" data-act="wheel" data-primary>${I.wheel} Glücksrad für ${esc(wt.name)}!</button><button class="btn" data-act="nextRound">${nextP.round === "final" ? "Zum Finale" : "Nächste Runde"} ${I.arrow}</button>`;
   } else btn = `<button class="btn primary big" data-act="nextRound" data-primary>${nextP.round === "final" ? "Zum Finale" : "Nächste Runde: " + esc(roundById(nextP.round).title)} ${I.arrow}</button>`;
   const title = isFinal ? "Endstand am Berg" : `Höhenprofil nach Runde ${game.r + 1}`;
   const leader = list[0];
@@ -1068,7 +1089,7 @@ function animateClimb(prev) {
   const n = game.teams.length;
   const items = game.teams.map((t, i) => ({ t, i, pts: routePts(i, n), from: prev[t.id] ?? BASE, to: t.score, g: $("#cl-" + t.id), tr: $("#tr-" + t.id) }));
   const crossed = [];
-  for (const it of items) for (const c of CAMPS.slice(1)) if (it.from < c.a && it.to >= c.a) crossed.push({ t: it.t, c });
+  for (const it of items) { const top = CAMPS.slice(1).filter((c) => it.from < c.a && it.to >= c.a).pop(); if (top) crossed.push({ t: it.t, c: top }); }
   const dur = reduced ? 1 : 2600, t0 = performance.now() + 450;
   const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
   const counters = $$(".rrow .alt b[data-count]");
@@ -1180,11 +1201,12 @@ function doDraw() {
    ===================================================================== */
 function startGame() {
   saveSetup();
-  const plan = buildPlan(setup);
+  const fam = setup.rounds.includes("familie") ? famBuild() : [];
+  const plan = buildPlan(setup, fam);
   const qCount = plan.filter((p) => p.round !== "final").reduce((s, p) => s + p.qs.length, 0);
   game = {
-    v: 2, id: randomCode() + Date.now().toString(36).slice(-4), mode: setup.mode === "live" ? "live" : "screen", startedAt: Date.now(), unit: calcUnit(qCount, setup.mode === "live"), plan, r: 0, i: 0, phase: "intro", cur: null, wagers: null, wagerLocked: null, tiebreak: null,
-    settings: { timer: setup.timer },
+    v: 4, id: randomCode() + Date.now().toString(36).slice(-4), mode: setup.mode === "live" ? "live" : "screen", startedAt: Date.now(), unit: calcUnit(qCount, setup.mode === "live"), plan, r: 0, i: 0, phase: setup.opening !== false ? "opening" : "intro", cur: null, wagers: null, wagerLocked: null, tiebreak: null,
+    settings: { timer: setup.timer }, fam,
     teams: setup.teams.map((t) => ({ id: t.id, animal: t.animal, name: (t.name || animal(t.animal).name).trim(), members: (t.members || "").trim(), score: BASE, joker: true })),
     prevScores: null
   };

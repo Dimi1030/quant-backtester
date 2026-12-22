@@ -102,8 +102,15 @@ function hostState() {
       ans: activeTeams().filter(answered).map((t) => t.id), act: activeTeams().map((t) => t.id) };
     q.rd = cur.started || cur.stage !== "run" ? 1 : 0;
     if (cur.stage === "revealed") q.rev = { c: cur.correct ?? null, g: cur.gains || {}, p: cur.picks, e: kind === "est" ? cur.est : null };
+    if (p.round === "familie") {
+      // family questions exist only on this device: send the text along (the answer only after the reveal)
+      const { Q } = current();
+      q.cq = { q: String(Q.q || "").slice(0, 200), o: Array.isArray(Q.o) ? Q.o.map((x) => String(x).slice(0, 60)) : null, u: String(Q.u || "").slice(0, 24), f: cur.stage === "revealed" ? String(Q.f || "").slice(0, 160) : "", a: cur.stage === "revealed" && kind === "est" ? Q.a : null };
+    }
     st.q = q;
   }
+  if (game.phase === "opening") st.op = game.opTeam || "";
+  if (game.phase === "board" && game.wheelOpen) st.wh = { t: game.wheelOpen.team, s: game.wheelOpen.stage, r: game.wheelOpen.stage === "done" ? game.wheelOpen.res : "" };
   if (game.phase === "wager") st.w = { opts: wagerSteps(), set: Object.keys(game.wagerLocked || {}) };
   if (game.phase === "podium" || game.phase === "awards") {
     st.cd = game.cerDone ? 1 : 0;
@@ -251,10 +258,12 @@ function playerPresence() {
   const pres = { role: "player", code: P.code || "", team: P.team || "", name: String(P.name || "").slice(0, 24) };
   if (PS.ans) pres.ans = PS.ans;
   if (PS.wg) pres.wg = PS.wg;
+  if (PS.whs) pres.whs = PS.whs;
   Net.setPresence(pres);
 }
 function localQuestion(q) {
   if (!q) return null;
+  if (q.cq) return { q: q.cq.q, o: q.cq.o || [], u: q.cq.u, f: q.cq.f, a: q.cq.a };
   if (q.ri === "final") return q.tb ? TIEBREAK : FINAL;
   const R = ROUNDS.find((r) => r.id === q.ri); return R ? R.questions[q.qi] : null;
 }
@@ -264,7 +273,7 @@ function playerKey() {
   if (!h) return `search:${liveHosts().map((x) => x.presence.code).join(",")}:${Date.now() - PS.since > 6000}:${Net.status}`;
   const st = h.presence.st || {}; const q = st.q || {};
   return [h.peer, P.team, JSON.stringify(h.presence.teams), st.ph, st.r, q.id, q.sg, (q.ans || []).includes(P.team), PS.ans && PS.ans.id, PS.joker,
-    st.ph === "wager" ? (st.w && st.w.set || []).includes(P.team) + ":" + (PS.wg && PS.wg.gid) : "", st.ph === "board" || st.ph === "podium" || st.ph === "awards" || q.sg === "revealed" ? JSON.stringify(st.sc) : "", (st.jk || []).includes(P.team), q.rd, st.cd, st.aw ? 1 : 0].join("|");
+    st.ph === "wager" ? (st.w && st.w.set || []).includes(P.team) + ":" + (PS.wg && PS.wg.gid) : "", st.ph === "board" || st.ph === "podium" || st.ph === "awards" || q.sg === "revealed" ? JSON.stringify(st.sc) : "", (st.jk || []).includes(P.team), q.rd, st.cd, st.aw ? 1 : 0, st.op, st.wh ? st.wh.t + st.wh.s + st.wh.r : "", PS.whs, q.cq ? q.cq.f : ""].join("|");
 }
 function playerUpdate() {
   if (view !== "player") return;
@@ -296,10 +305,18 @@ function viewPlayer() {
   playerPresence();
   const st = h.presence.st || { ph: "lobby" }; const team = teamOf(h);
   const sc = st.sc || {}; const my = sc[P.team];
-  const head = `<header class="phead" style="--tc:${animal(team.a).color}"><img src="${avatarSrc({ animal: team.a })}" alt=""><span><b>${esc(team.n)}</b><em>${my !== undefined ? `${fmt(my)} m · Platz ${rankIn(sc, P.team)}` : "Seilschaft"}</em></span>${st.ph === "lobby" ? `<button class="linkbtn" data-act="changeTeam">Team wechseln</button>` : ""}</header>`;
+  const head = `<header class="phead" style="--tc:${animal(team.a).color}"><span class="av"><img src="${avatarSrc({ animal: team.a })}" alt="">${hatHTML}</span><span><b>${esc(team.n)}</b><em>${my !== undefined ? `${fmt(my)} m · Platz ${rankIn(sc, P.team)}` : "Seilschaft"}</em></span>${st.ph === "lobby" ? `<button class="linkbtn" data-act="changeTeam">Team wechseln</button>` : ""}</header>`;
   let body = "";
   if (st.ph === "lobby") {
     body = `<div class="pmsg"><div class="pcheck">${I.check}</div><div class="pbig">Ihr seid dabei!</div><p>Gleich startet die Spielleitung das Quiz. Die Fragen erscheinen auf dem Fernseher, getippt wird hier.</p></div>`;
+  } else if (st.ph === "opening") {
+    body = st.op === P.team ? `<div class="pmsg pwin pop"><span class="pop-av" style="--tc:${animal(team.a).color}"><img src="${avatarSrc({ animal: team.a })}" alt="">${hatHTML}</span><div class="pbig">Das seid ihr!</div><p>Jubelt – ihr werdet gerade am Fernseher vorgestellt!</p></div>`
+      : `<div class="pmsg"><div class="pdrum" aria-hidden="true">${I.spark}</div><div class="pbig">Showtime!</div><p>Die Seilschaften werden vorgestellt – gleich seid ihr dran.</p></div>`;
+  } else if (st.ph === "board" && st.wh) {
+    const tm = h.presence.teams.find((x) => x.id === st.wh.t) || { n: "?", a: "simba" }; const mine = st.wh.t === P.team;
+    const res = st.wh.r ? WHEEL.find((w) => w.id === st.wh.r) : null;
+    body = st.wh.s === "ready" && mine ? `<div class="pmsg pwheel">${I.wheel}<div class="pbig">Ihr dürft drehen!</div><p>Das Glücksrad gibt euch eine zweite Chance.</p><button class="btn primary big pfull" data-act="pSpin" ${PS.whs ? "disabled" : ""}>${PS.whs ? "Gleich dreht es sich …" : "Glücksrad drehen!"}</button></div>`
+      : `<div class="pmsg pwheel">${I.wheel}<div class="pbig">${res ? esc(res.t) : "Das Glücksrad dreht sich …"}</div><p>${res ? "Schaut auf den Fernseher!" : `für ${esc(tm.n)}`}</p></div>`;
   } else if (st.ph === "intro") {
     const R = roundById(st.ri) || { title: "", sub: "", colors: ["safran", "udongo"] };
     body = `<div class="pkanga" style="${roundStyle(R)}"><div class="pkanga-in"><p class="intro-num">${st.ri === "final" ? "Finale" : `Runde ${st.r} von ${st.rof}`}</p><h2>${esc(R.title)}</h2><p>${esc(R.sub || "")}</p></div></div><p class="pnote">Schaut auf den Fernseher – gleich geht’s los.</p>`;
@@ -334,7 +351,7 @@ function playerQuestionHTML(st, q) {
     const g = (q.rev.g && q.rev.g[P.team]) || 0;
     const ours = kind === "est" ? (q.rev.e && q.rev.e[P.team]) : (q.rev.p && q.rev.p[P.team]);
     const none = ours === undefined || ours === null || ours === "";
-    const right = kind === "est" ? `${fmtNum(Q.a)} ${Q.u}` : labelText(q.rev.c);
+    const right = kind === "est" ? `${fmtEst(Q.a, Q)}${Q.u ? " " + Q.u : ""}` : labelText(q.rev.c);
     const title = g > 0 ? "Richtig!" : g < 0 ? "Leider falsch" : none ? "Keine Antwort" : kind === "est" ? "Nicht am nächsten dran" : "Leider falsch";
     return `<div class="pres ${g > 0 ? "good" : g < 0 ? "neg" : "bad"}"><div class="pbig">${title}</div><div class="pgain">${g > 0 ? "+" : g < 0 ? "−" : ""}${fmt(Math.abs(g))} m</div>
       <p>Richtig: <b>${esc(right)}</b>${kind === "est" && !none ? `<br>Ihr: ${esc(ours)} ${esc(Q.u)}` : ""}</p></div><p class="pnote">${esc(Q.f)}</p>`;
@@ -355,7 +372,7 @@ function playerQuestionHTML(st, q) {
     const inner = Q.flags ? `<span class="tile-flag">${flagSVG(l)}</span>` : `<span class="tile-text">${esc(l)}</span>`;
     return `<button class="tile ptile k${kk}" data-act="pAnswer" data-k="${k}" style="--n:${k}"><span class="tile-num">${num}</span>${inner}</button>`;
   }).join("");
-  return `${timerBar}${head}${kind === "zoom" ? `<p class="pnote">Schaut genau aufs Bild am Fernseher!</p>` : ""}${jok}<div class="ptiles ${kind === "tf" ? "tf" : ""}">${btns}</div>`;
+  return `${timerBar}${head}${kind === "zoom" ? `<p class="pnote">Schaut genau aufs Bild am Fernseher!</p>` : Q.mel ? `<p class="pnote">${I.note} Hört genau hin – die Spieluhr spielt am Fernseher.</p>` : ""}${jok}<div class="ptiles ${kind === "tf" ? "tf" : ""}">${btns}</div>`;
 }
 function viewSearch() {
   const hs = liveHosts(); const waited = Date.now() - PS.since > 6000;

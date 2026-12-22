@@ -1140,7 +1140,7 @@ function rulesModal() {
       <li><b>Seilschaften bilden:</b> 2 bis 6 Teams. Bei 12 Leuten am besten 4 Teams à 3 – Kinder und Erwachsene gemischt.</li>
       <li><b>Eine Person bedient den Laptop.</b> Sie kann trotzdem mitspielen, denn niemand sieht die Lösung vorher.</li>
       <li><b>Spielweise „Ein Bildschirm“:</b> Ist die Bedenkzeit um, zählt das Spiel bis drei und alle Teams zeigen gleichzeitig ihre Antwort – mit 1 bis 4 Fingern oder mit der Antwortkarte am Handy. Die Spielleitung tippt ein, was die Teams gezeigt haben.</li>
-      <li><b>Spielweise „Live mit Handys“:</b> Jedes Team tippt seine Antwort auf dem eigenen Handy. Wer schneller richtig liegt, bekommt bis zu 50 % Bonus-Meter. Dafür muss das Quiz auf jedem Handy bei claude.ai geöffnet und jemand angemeldet sein. Teams ohne Handy trägt die Spielleitung ein.</li>
+      <li><b>Spielweise „Live mit Handys“:</b> Jedes Team tippt seine Antwort auf dem eigenen Handy. Wer schneller richtig liegt, bekommt bis zu 50 % Bonus-Meter. ${APP_MODE ? "Dafür scannt jedes Handy den QR-Code am Fernseher – ohne Anmeldung und ohne App-Installation." : "Dafür muss das Quiz auf jedem Handy bei claude.ai geöffnet und jemand angemeldet sein."} Teams ohne Handy trägt die Spielleitung ein.</li>
       <li><b>Alle starten am Marangu Gate auf 1.870 m.</b> Ziel ist der Uhuru Peak auf 5.895 m. Wer drüber hinauskommt, schwebt im Heißluftballon.</li>
       <li><b>Rückenwind-Joker:</b> Jedes Team darf einmal im Spiel vor der Auflösung „Rückenwind!“ rufen und bekommt bei richtiger Antwort doppelte Höhenmeter.</li>
       <li><b>Sonderrunden:</b> Bei der Zoom-Safari ruft ihr dazwischen – je früher richtig, desto mehr Meter. Bei Schätzfragen gewinnt, wer am nächsten dran ist. Im Finale setzt ihr eure eigenen Höhenmeter.</li>
@@ -1228,7 +1228,7 @@ function toggleSound() {
 /* ---------- Actions ---------- */
 const A = {
   new() { view = "setup"; render(); },
-  resume() { const s = store.get(SAVE_KEY); if (!s) return; game = s; view = "game"; if (game.cur && game.cur.stage === "revealing") game.cur.stage = "entry"; if (game.mode === "live") Net.ensure(); keepAwake(); render(); },
+  resume() { const s = store.get(SAVE_KEY); if (!s) return; game = s; view = "game"; if (game.cur && game.cur.stage === "revealing") game.cur.stage = "entry"; if (game.mode === "live") Net.ensure(setup.code); keepAwake(); render(); },
   home() { view = "title"; render(); },
   rules() { rulesModal(); },
   credits() { creditsModal(); },

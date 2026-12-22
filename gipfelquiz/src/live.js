@@ -47,8 +47,15 @@ IMG.ill_kino = IMG.ill_kino || svgURI(`<svg xmlns="http://www.w3.org/2000/svg" v
   <g fill="${PAL.safran}"><path d="M262 104 L352 84 L352 108 L262 128 Z"/><rect x="262" y="104" width="10" height="150"/><rect x="342" y="84" width="10" height="150"/><ellipse cx="246" cy="256" rx="30" ry="21" transform="rotate(-20 246 256)"/><ellipse cx="326" cy="236" rx="30" ry="21" transform="rotate(-20 326 236)"/></g>
   <g transform="translate(0 304)"><rect width="400" height="62" fill="#05081A"/>${Array.from({ length: 13 }, (_, k) => `<rect x="${k * 32 + 6}" y="6" width="16" height="9" rx="2" fill="${PAL.theluji}" opacity=".75"/><rect x="${k * 32 + 6}" y="47" width="16" height="9" rx="2" fill="${PAL.theluji}" opacity=".75"/>`).join("")}${Array.from({ length: 5 }, (_, k) => `<rect x="${k * 82 + 4}" y="20" width="72" height="22" rx="3" fill="${[PAL.hibiskus, PAL.bahari, PAL.safran, PAL.majani, PAL.anga][k]}" opacity=".9"/>`).join("")}</g></svg>`);
 
-/* ---------- Connection (room) ---------- */
-const Net = (() => {
+/* ---------- Connection: relay (app, offline file) or room (claude.ai) ---------- */
+const Net = APP_MODE ? {
+  ensure(code) { const c = code !== undefined ? code : view === "player" ? P.code : setup.code; if (c) Relay.open(c); },
+  get status() { const s = Relay.status; return s === "on" ? "on" : s === "down" ? "down" : s === "idle" ? "idle" : "init"; },
+  get connected() { return Relay.status === "on"; },
+  peers: () => Relay.peers(),
+  sub: (fn) => Relay.sub(fn),
+  setPresence: (obj) => Relay.setPresence(obj)
+} : (() => {
   let room = null, status = "init", started = false, connected = false, peers = [], last = null, lastStr = "";
   const subs = new Set();
   const notify = () => subs.forEach((fn) => { try { fn(); } catch (e) { console.error(e); } });
@@ -98,8 +105,9 @@ function hostState() {
     const { kind } = current(); const cur = game.cur;
     const q = { id: qid(), k: kind, ri: p.round, qi: p.round === "final" ? 0 : p.qs[game.i], tb: game.tiebreak ? 1 : 0, n: game.i + 1, of: p.qs.length,
       ord: cur.order || null, sg: cur.stage === "revealing" ? "entry" : cur.stage, tot: timer ? timer.total : durationFor(kind),
-      left: timer ? Math.max(0, timer.remaining) : (cur.stage === "run" ? (cur.remaining ?? durationFor(kind)) : 0), run: !!(timer && timer.running),
+      left: timer ? Math.round(Math.max(0, timer.remaining) * 10) / 10 : (cur.stage === "run" ? (cur.remaining ?? durationFor(kind)) : 0), run: !!(timer && timer.running),
       ans: activeTeams().filter(answered).map((t) => t.id), act: activeTeams().map((t) => t.id) };
+    if (cur.by && Object.keys(cur.by).length) q.by = cur.by;
     q.rd = cur.started || cur.stage !== "run" ? 1 : 0;
     if (cur.stage === "revealed") q.rev = { c: cur.correct ?? null, g: cur.gains || {}, p: cur.picks, e: kind === "est" ? cur.est : null };
     if (p.round === "familie") {
@@ -122,15 +130,18 @@ let hostPresenceOn = false;
 function broadcast() {
   if (view === "player") return;
   if (!liveActive()) { if (hostPresenceOn) { hostPresenceOn = false; Net.setPresence({}); } return; }
-  const teams = view === "setup" ? setup.teams : game.teams;
+  const pre = view === "setup" || view === "lobby" || !game;
+  const teams = pre ? setup.teams : game.teams;
   hostPresenceOn = true;
-  Net.setPresence({ role: "host", code: setup.code, v: 2, teams: teams.map((t) => ({ id: t.id, n: String(t.name || animal(t.animal).name).slice(0, 18), a: t.animal })), st: view === "setup" ? { ph: "lobby" } : hostState() });
+  Net.setPresence(decorateHost({ role: "host", code: setup.code, v: 2, teams: teams.map((t) => ({ id: t.id, n: String(t.name || animal(t.animal).name).slice(0, 18), a: t.animal })), st: pre ? { ph: "lobby" } : hostState() }));
 }
+function decorateHost(p) { return p; }
 function render() {
   renderView();
   try {
     hudBadges();
     if (view === "setup" && setup.mode === "live") { Net.ensure(); updateSetupDevices(); }
+    if (view === "lobby") Net.ensure();
     if (view === "game" && game && game.mode === "live") { Net.ensure(); updateDeviceBadges(); }
     broadcast();
   } catch (e) { console.error(e); }
@@ -146,6 +157,7 @@ function onLivePeers() {
       const t = activeTeams().find((x) => x.id === pr.team); if (!t || answered(t)) continue;
       if (kind === "est") { const v = String(a.v ?? "").slice(0, 24); if (!Number.isFinite(parseNum(v))) continue; cur.est[t.id] = v; }
       else { const k = Number(a.k); if (!Number.isInteger(k) || k < 0 || k >= nOpt) continue; cur.picks[t.id] = k; if (a.j && t.joker && (kind === "mc" || kind === "tf")) cur.jokers[t.id] = true; }
+      (cur.by = cur.by || {})[t.id] = String(pr.name || "").trim().slice(0, 16);
       cur.times[t.id] = timer ? clamp(1 - timer.remaining / timer.total, 0, 1) : 1; changed = true; fresh.push(t.id);
     }
     if (changed) {
@@ -171,7 +183,8 @@ function liveStatusHTML() {
   const devs = devicesByTeam();
   return activeTeams().map((t) => {
     const done = answered(t); const n = (devs[t.id] || []).length;
-    return `<span class="lchip ${done ? "done" : ""}" style="--tc:${teamColor(t)}"><img src="${avatarSrc(t)}" alt=""><b>${esc(t.name)}</b><i>${done ? `${I.check} drin` : n ? "tippt …" : "ohne Handy"}</i></span>`;
+    const by = done && game.cur && game.cur.by ? game.cur.by[t.id] : "";
+    return `<span class="lchip ${done ? "done" : ""}" style="--tc:${teamColor(t)}"><img src="${avatarSrc(t)}" alt=""><b>${esc(t.name)}</b><i>${done ? `${I.check} ${by ? esc(by) : "drin"}` : n ? "tippt …" : "ohne Handy"}</i></span>`;
   }).join("");
 }
 function updateLiveStatus() { const el = $("#livestat"); if (el) el.innerHTML = liveStatusHTML(); }
@@ -308,7 +321,8 @@ function viewPlayer() {
   const head = `<header class="phead" style="--tc:${animal(team.a).color}"><span class="av"><img src="${avatarSrc({ animal: team.a })}" alt="">${hatHTML}</span><span><b>${esc(team.n)}</b><em>${my !== undefined ? `${fmt(my)} m · Platz ${rankIn(sc, P.team)}` : "Seilschaft"}</em></span>${st.ph === "lobby" ? `<button class="linkbtn" data-act="changeTeam">Team wechseln</button>` : ""}</header>`;
   let body = "";
   if (st.ph === "lobby") {
-    body = `<div class="pmsg"><div class="pcheck">${I.check}</div><div class="pbig">Ihr seid dabei!</div><p>Gleich startet die Spielleitung das Quiz. Die Fragen erscheinen auf dem Fernseher, getippt wird hier.</p></div>`;
+    const mates = Net.peers().filter((p) => !p.sameTab && p.presence && p.presence.role === "player" && p.presence.code === P.code && p.presence.team && p.presence.team === P.team).map((p) => String(p.presence.name || "").trim().slice(0, 16)).filter(Boolean);
+    body = `<div class="pmsg plobby pop"><span class="pop-av" style="--tc:${animal(team.a).color}"><img src="${avatarSrc({ animal: team.a })}" alt="">${hatHTML}</span><div class="pbig">${P.name ? `${esc(P.name)}, du bist dabei!` : "Ihr seid dabei!"}</div><p>${mates.length ? `In deiner Seilschaft: <b>${esc(mates.join(", "))}</b>` : "Noch bist du allein in dieser Seilschaft."}</p><p class="pnote">Gleich startet das Quiz. Die Fragen erscheinen auf dem Fernseher, getippt wird hier.</p></div>`;
   } else if (st.ph === "opening") {
     body = st.op === P.team ? `<div class="pmsg pwin pop"><span class="pop-av" style="--tc:${animal(team.a).color}"><img src="${avatarSrc({ animal: team.a })}" alt="">${hatHTML}</span><div class="pbig">Das seid ihr!</div><p>Jubelt – ihr werdet gerade am Fernseher vorgestellt!</p></div>`
       : `<div class="pmsg"><div class="pdrum" aria-hidden="true">${I.spark}</div><div class="pbig">Showtime!</div><p>Die Seilschaften werden vorgestellt – gleich seid ihr dran.</p></div>`;
@@ -359,7 +373,7 @@ function playerQuestionHTML(st, q) {
   const mine = PS.ans && PS.ans.id === q.id;
   if (mine || (q.ans || []).includes(P.team)) {
     const what = mine ? (kind === "est" ? `${PS.ans.v} ${Q.u}` : labelText(PS.ans.k)) : "";
-    return `<div class="pmsg locked"><div class="pcheck">${I.check}</div><div class="pbig">Eingeloggt!</div><p>${mine ? `Eure Antwort: <b>${esc(what)}</b>${PS.ans.j ? " · mit Rückenwind" : ""}` : "Euer Team hat schon geantwortet."}</p><p class="pnote">Warte auf die anderen Teams …</p></div>`;
+    return `<div class="pmsg locked"><div class="pcheck">${I.check}</div><div class="pbig">Eingeloggt!</div><p>${mine ? `Eure Antwort: <b>${esc(what)}</b>${PS.ans.j ? " · mit Rückenwind" : ""}` : (st.q && st.q.by && st.q.by[P.team] ? `<b>${esc(st.q.by[P.team])}</b> hat für euer Team getippt.` : "Euer Team hat schon geantwortet.")}</p><p class="pnote">Warte auf die anderen Teams …</p></div>`;
   }
   if (q.sg !== "run") return `<div class="pmsg"><div class="pbig">Zeit ist um!</div><p>Gleich kommt die Auflösung.</p></div>`;
   if (q.rd === 0) return `<p class="pq-k">${q.ri === "final" ? (q.tb ? "Stechfrage" : "Finalfrage") : `Frage ${q.n} von ${q.of}`}</p><h2 class="pq">${esc(Q.q)}</h2><div class="pmsg pready"><div class="pready-ring" aria-hidden="true"></div><div class="pbig">Gleich geht’s los …</div><p>Lest die Frage auf dem Fernseher.</p></div>`;

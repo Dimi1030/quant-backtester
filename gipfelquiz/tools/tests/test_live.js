@@ -5,7 +5,7 @@ const fs = require("fs");
 const path = require("path");
 const [BASE, SHOTS, PHOTOS] = process.argv.slice(2, 5);
 const MOCKS = fs.readFileSync(path.join(__dirname, "mocks.js"), "utf8");
-const URL = BASE + "/Gipfelquiz.html";
+const URL = BASE + "/" + (process.env.GQ_FILE || "Gipfelquiz.html");
 const SETUP = { v4: 1, voice: true, teams: [
   { id: "t0", animal: "simba", name: "Simba", members: "Oma, Lea, Ben" }, { id: "t1", animal: "twiga", name: "Twiga", members: "Mia, Papa" },
   { id: "t2", animal: "tembo", name: "Tembo", members: "Opa, Noah" }], rounds: ["hoeren"], perRound: 2, timer: 20, sound: true, mode: "live", code: "TEST" };
@@ -45,7 +45,8 @@ const SETUP = { v4: 1, voice: true, teams: [
     phones.push(ph);
   }
   await shot(host, "01-setup");
-  await host.click("[data-act=start]"); await noWipe();
+  await host.click("[data-act=start]"); await host.waitForSelector(".lobby", { timeout: 10000 }); await host.waitForFunction(() => document.querySelectorAll(".lname").length === 3, null, { timeout: 15000 }).catch(() => console.log("lobby: not all names"));
+  await wait(900); await shot(host, "01b-lobby"); await host.click("[data-act=lobbyGo]"); await noWipe();
   await phones[0].waitForSelector(".pop", { timeout: 30000 }); await wait(300); await shot(phones[0], "02-phone-opening-us");
   await shot(phones[1], "03-phone-opening-wait");
   await host.waitForSelector("#opgo:not(.hidden)", { timeout: 60000 });

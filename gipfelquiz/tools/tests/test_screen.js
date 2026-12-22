@@ -31,7 +31,7 @@ const MOCKS = fs.readFileSync(path.join(__dirname, "mocks.js"), "utf8");
   const revealed = () => page.waitForSelector(".fact", { timeout: 20000 });
   const fxDone = () => page.waitForFunction(() => !document.querySelector(".callout, .flytext"), null, { timeout: 30000 }).catch(() => {});
 
-  await page.goto(BASE + "/Gipfelquiz.html");
+  await page.goto(BASE + "/" + (process.env.GQ_FILE || "Gipfelquiz.html"));
   await wait(2500); await shot("01-title");
   await page.click("[data-act=new]"); await wait(700);
   await page.click("[data-act=xopt][data-k=voice]"); await wait(500);

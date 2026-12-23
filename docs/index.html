@@ -5387,7 +5387,7 @@ function teammates() {
 }
 const playerKeyBase = playerKey;
 playerKey = function () {
-  if (PS.mode === "remote") { const h = myHost(); const st = h && h.presence.st; return "remote:" + (h ? `${h.peer}|${JSON.stringify(h.presence.rc || {})}|${st && st.ph}` : `none:${Net.status}:${Date.now() - PS.since > 9000}`); }
+  if (PS.mode === "remote") { const h = myHost(); const st = h && h.presence.st; return "remote:" + (h ? `${h.peer}|${h.goneAt ? "gone" : ""}|${JSON.stringify(h.presence.rc || {})}|${st && st.ph}` : `none:${Net.status}:${Date.now() - PS.since > 9000}`); }
   if (APP_MODE && PS.mode !== "card" && (PS.mode === "pin" || !P.code)) return "pin";
   if (APP_MODE && PS.mode === "search" && !myHost()) return `asearch:${P.code}:${Net.status}:${Date.now() - PS.since > 9000}`;
   const h = myHost(); const k = playerKeyBase();
@@ -5471,6 +5471,10 @@ function viewRemote() {
     mount(phoneShell(`<div class="pmsg">${waited && Net.status === "on" ? `<div class="pbig">Kein Spiel gefunden</div><p>Am Fernseher muss „Live mit Handys“ laufen.</p>` : Net.status === "down" ? `<div class="pbig">Keine Verbindung</div><p>Ist das Internet an?</p>` : `<div class="spinner" aria-hidden="true"></div><div class="pbig">Verbinde …</div><p>Suche den Fernseher.</p>`}</div>`, head));
     return;
   }
+  if (h.goneAt) {                    // the TV just reloaded: its old session answers no more, the new one is on its way
+    mount(phoneShell(`<div class="pmsg"><div class="spinner" aria-hidden="true"></div><div class="pbig">Verbinde …</div><p>Der Fernseher meldet sich gerade neu an.</p></div>`, head));
+    return;
+  }
   const rc = h.presence.rc || {};
   if (!(rc.acc || []).includes(Relay.me)) {
     mount(phoneShell(`<div class="pmsg"><div class="spinner" aria-hidden="true"></div><div class="pbig">Verbinde …</div><p>Der Fernseher prüft die Fernbedienung. Klappt es nicht, den Fernbedienungs-Code in der Lobby neu scannen.</p></div>`, head));
@@ -5525,7 +5529,7 @@ Object.assign(A, {
   pinEdit() { PS.mode = "pin"; PS.pinDraft = P.code; P.team = null; savePlayer(); Net.setPresence({}); PS.key = ""; render(); },
   netRetry() { Relay.pokeAll(); PS.since = Date.now(); PS.key = ""; render(); },
   rmt(b) {
-    const h = myHost(); if (!h) return;
+    const h = myHost(); if (!h || h.goneAt) return;
     const rc = h.presence.rc || {};
     PS.rcmd = { n: Math.max((PS.rcmd && PS.rcmd.n || 0) + 1, Date.now()), a: b.dataset.a, hs: rc.sid || "", pk: b.dataset.a === "primary" ? rc.pk || "" : "" };
     remotePresence(); vibrate(25);

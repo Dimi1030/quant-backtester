@@ -1,7 +1,7 @@
 /* Gipfelquiz service worker: the app opens fast and also works without internet on the TV.
    Pages: network first (so updates arrive), falling back to the cache after a short wait.
    Pictures, fonts, icons: cache first (their file names change with their content). */
-const CACHE = "gipfelquiz-5c073711e6e0";
+const CACHE = "gipfelquiz-486ba08d9c7e";
 const CORE = ["./", "index.html", "manifest.webmanifest", "fonts/fonts.css", "fonts/bricolage-grotesque-latin-ext.woff2", "fonts/bricolage-grotesque-latin.woff2", "fonts/lexend-latin-ext.woff2", "fonts/lexend-latin.woff2", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon.svg", "icons/maskable-512.png"];
 
 self.addEventListener("install", (e) => {

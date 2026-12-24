@@ -637,6 +637,7 @@ function viewSetup() {
           <div class="opt"><span>Bedenkzeit pro Frage</span>${seg("timer", [20, 30, 45, 60], " s")}</div>
         </div>
         <div class="summary"><span><b>${st.q + 1} Fragen</b> inkl. Finale</span><span>ca. <b>${st.min} Minuten</b></span><span>+${fmt(st.unit)} m pro richtiger Antwort${setup.mode === "live" ? " (+ bis zu 50 % Tempo-Bonus)" : ""}</span></div>
+        ${famLinkHTML()}
       </div>
     </div>
     <footer class="setup-foot"><span class="hint">Start für alle: Marangu Gate auf 1.870 m. Ziel: Uhuru Peak auf 5.895 m.</span><button class="btn primary big" data-act="start" data-primary ${setup.rounds.length ? "" : "disabled"}>Aufbruch zum Gipfel ${I.arrow}</button></footer>

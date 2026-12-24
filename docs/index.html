@@ -835,6 +835,9 @@ body.spot-1 .sp1, body.spot-2 .sp2, body.spot-3 .sp3 { opacity: 1; }
   background: linear-gradient(110deg, rgba(229,72,125,.24), rgba(246,180,39,.14) 60%, rgba(21,29,68,.9)); box-shadow: inset 0 0 0 2px rgba(229,72,125,.55), 0 .6rem 1.4rem rgba(0,0,0,.3); }
 .famcard.empty { animation: famPulse 2.4s ease-in-out infinite; }
 @keyframes famPulse { 50% { box-shadow: inset 0 0 0 2px rgba(229,72,125,.95), 0 0 1.8rem rgba(229,72,125,.35); } }
+.famlink { margin: .8rem 0 0; display: flex; justify-content: flex-end; }
+.famlink .btn { opacity: .75; }
+.famlink .btn:hover, .famlink .btn:focus-visible { opacity: 1; }
 .famcard-ic { width: 2.8rem; height: 2.8rem; border-radius: 50%; display: grid; place-items: center; background: var(--hibiskus); color: #fff; }
 .famcard-ic svg { width: 1.5rem; height: 1.5rem; }
 .famcard-t { min-width: 0; }
@@ -2336,6 +2339,7 @@ function viewSetup() {
           <div class="opt"><span>Bedenkzeit pro Frage</span>${seg("timer", [20, 30, 45, 60], " s")}</div>
         </div>
         <div class="summary"><span><b>${st.q + 1} Fragen</b> inkl. Finale</span><span>ca. <b>${st.min} Minuten</b></span><span>+${fmt(st.unit)} m pro richtiger Antwort${setup.mode === "live" ? " (+ bis zu 50 % Tempo-Bonus)" : ""}</span></div>
+        ${famLinkHTML()}
       </div>
     </div>
     <footer class="setup-foot"><span class="hint">Start für alle: Marangu Gate auf 1.870 m. Ziel: Uhuru Peak auf 5.895 m.</span><button class="btn primary big" data-act="start" data-primary ${setup.rounds.length ? "" : "disabled"}>Aufbruch zum Gipfel ${I.arrow}</button></footer>
@@ -4908,10 +4912,16 @@ async function famExport() {
 /* ---------- Setup: the family card and the show options ---------- */
 function famCardHTML() {
   const ok = (window.__FAMQ || []).length; const on = setup.rounds.includes("familie");
+  if (!ok) return "";   // nothing prepared: the round stays out of the way (see famLinkHTML)
   return `<div class="famcard ${ok ? "" : "empty"}"><span class="famcard-ic">${I.camera}</span>
     <div class="famcard-t"><b>Familienrunde <em>Neu</em></b><span>${ok ? `${ok} ${ok === 1 ? "Frage" : "Fragen"} über eure Familie – als große letzte Runde vor dem Finale.` : "Kinderfotos raten und Fragen über euch selbst – so wird es euer ganz eigenes Quiz."}</span></div>
     ${ok ? `<button class="famtoggle" data-act="famToggle" aria-pressed="${on}">${on ? `${I.check} im Spiel` : "nicht im Spiel"}</button>` : ""}
     <button class="btn ${ok ? "" : "primary"} small" data-act="famOpen">${ok ? "Bearbeiten" : "Jetzt vorbereiten"}</button></div>`;
+}
+// without own photos or questions only a small link at the bottom, for preparing the round some other day
+function famLinkHTML() {
+  if ((window.__FAMQ || []).length) return "";
+  return `<p class="famlink"><button class="btn ghost small" data-act="famOpen">${I.camera} Eigene Familienrunde mit Kinderfotos (freiwillig)</button></p>`;
 }
 function showOptsHTML() {
   const chip = (k, icon, label, on) => `<button class="xchip" data-act="xopt" data-k="${k}" aria-pressed="${on}">${icon}<span>${label}</span></button>`;

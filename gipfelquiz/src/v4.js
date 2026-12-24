@@ -374,10 +374,16 @@ async function famExport() {
 /* ---------- Setup: the family card and the show options ---------- */
 function famCardHTML() {
   const ok = (window.__FAMQ || []).length; const on = setup.rounds.includes("familie");
+  if (!ok) return "";   // nothing prepared: the round stays out of the way (see famLinkHTML)
   return `<div class="famcard ${ok ? "" : "empty"}"><span class="famcard-ic">${I.camera}</span>
     <div class="famcard-t"><b>Familienrunde <em>Neu</em></b><span>${ok ? `${ok} ${ok === 1 ? "Frage" : "Fragen"} über eure Familie – als große letzte Runde vor dem Finale.` : "Kinderfotos raten und Fragen über euch selbst – so wird es euer ganz eigenes Quiz."}</span></div>
     ${ok ? `<button class="famtoggle" data-act="famToggle" aria-pressed="${on}">${on ? `${I.check} im Spiel` : "nicht im Spiel"}</button>` : ""}
     <button class="btn ${ok ? "" : "primary"} small" data-act="famOpen">${ok ? "Bearbeiten" : "Jetzt vorbereiten"}</button></div>`;
+}
+// without own photos or questions only a small link at the bottom, for preparing the round some other day
+function famLinkHTML() {
+  if ((window.__FAMQ || []).length) return "";
+  return `<p class="famlink"><button class="btn ghost small" data-act="famOpen">${I.camera} Eigene Familienrunde mit Kinderfotos (freiwillig)</button></p>`;
 }
 function showOptsHTML() {
   const chip = (k, icon, label, on) => `<button class="xchip" data-act="xopt" data-k="${k}" aria-pressed="${on}">${icon}<span>${label}</span></button>`;

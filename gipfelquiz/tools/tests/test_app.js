@@ -2,6 +2,7 @@
 // Covers: QR link, PIN entry, names in the lobby, remote control, a broker going down, phone and TV reloads.
 // Usage: node test_app.js DOCS_DIR SHOTS_DIR [--real] [--url=https://…/]
 //   --real: the public brokers instead of local ones · --url: test the published app (implies --real)
+//   GQ_SETUP='{"rounds":[…],"perRound":2,"timer":30}' plays a longer game (a dress rehearsal), e.g. every round
 const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path"), { spawn } = require("child_process");
 const [DOCS, SHOTS] = process.argv.slice(2, 4);
@@ -29,6 +30,7 @@ const PIN = REAL ? String(100000 + Math.floor(Math.random() * 899999)) : "482913
 const SETUP = { v4: 1, voice: true, teams: [
   { id: "t0", animal: "simba", name: "Simba", members: "" }, { id: "t1", animal: "twiga", name: "Twiga", members: "" }, { id: "t2", animal: "tembo", name: "Tembo", members: "" }],
   rounds: ["wahrfalsch"], perRound: 2, timer: 20, sound: true, mode: "live", code: PIN };
+if (process.env.GQ_SETUP) Object.assign(SETUP, JSON.parse(process.env.GQ_SETUP));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const JSQR = fs.readFileSync(require.resolve("jsqr/dist/jsQR.js"), "utf8");
 // reads a QR code from the screen like a phone camera would
@@ -149,7 +151,7 @@ const results = []; const check = (name, ok, extra = "") => { results.push({ nam
     await tv.waitForFunction((b) => localStorage.getItem("gipfelquiz.game.v2") !== b, before, { timeout: 15000 }).catch(() => console.log("remote press had no effect"));
     await wait(900);
   };
-  for (; step < 80; step++) {
+  for (; step < 600; step++) {
     const G = await g(); if (!G || G.finished || G.phase === "podium" || G.phase === "awards") break;
     if (G.phase === "opening") { await wait(1500); await pressRemote(); continue; }
     if (G.phase === "intro") { await tv.waitForFunction(() => !document.querySelector(".wipe"), null, { timeout: 20000 }); await wait(1200); await pressRemote(); continue; }

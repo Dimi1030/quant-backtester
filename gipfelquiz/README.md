@@ -88,9 +88,10 @@ löst das Spiel automatisch auf. Teams ohne Handy trägt die Spielleitung ein.
 
 ## Neu in Version 4: die Weihnachts-Show
 
-- **Familienrunde** – euer ganz eigenes Quiz (Vorbereitung siehe unten): Kinderfotos raten
-  („Wer ist das?“ – das Foto wird immer schärfer), „Wer von uns …?“-Fragen, eigene Fragen
-  und Schätzfragen über die Familie. Sie kommt als große letzte Runde vor dem Finale.
+- **Familienrunde** (freiwillig) – euer ganz eigenes Quiz (Vorbereitung siehe unten): Kinderfotos
+  raten („Wer ist das?“ – das Foto wird immer schärfer), „Wer von uns …?“-Fragen, eigene Fragen
+  und Schätzfragen über die Familie. Sie kommt als große letzte Runde vor dem Finale. Ohne
+  vorbereitete Fotos und Fragen fällt sie einfach weg; das Spiel braucht keine eigenen Bilder.
 - **Show-Eröffnung** – „Die große Gipfelquiz-Show“: Jede Seilschaft wird mit Trommelwirbel,
   Scheinwerfer und Konfetti einzeln vorgestellt. Im Live-Modus blinkt dabei das Handy des
   Teams: „Das seid ihr!“
@@ -109,7 +110,9 @@ löst das Spiel automatisch auf. Teams ohne Handy trägt die Spielleitung ein.
 
 1. „Expedition planen“ öffnen und bei den Seilschaften eintragen, wer mitspielt
    (z. B. „Oma, Lea, Ben“). Diese Namen werden die Antworten bei Fotos und „Wer von uns …?“.
-2. Bei „Familienrunde“ auf „Jetzt vorbereiten“ tippen.
+2. Ganz unten rechts auf „Eigene Familienrunde mit Kinderfotos (freiwillig)“ tippen. Sobald
+   Fragen vorbereitet sind, steht die Familienrunde oben bei der Route und lässt sich dort
+   ein- und ausschalten.
 3. „Kinderfotos hinzufügen“: mehrere Fotos auf einmal auswählen und bei jedem Foto
    auswählen, wer darauf ist. Die drei falschen Antworten sucht das Spiel selbst aus.
 4. Dazu nach Lust „Wer von uns …?“-Fragen, eigene Fragen (eine richtige, drei falsche

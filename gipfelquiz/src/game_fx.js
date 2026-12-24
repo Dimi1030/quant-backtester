@@ -459,7 +459,7 @@ async function revealFX(kind, gains, prevLeader, info) {
   const hot = teams.filter((t) => (gains[t.id] || 0) > 0 && MILESTONES.includes(statOf(t.id).streak)).sort((a, b) => statOf(b.id).streak - statOf(a.id).streak)[0];
   if (hot) { if (!(await FX.callout(`${statOf(hot.id).streak}er-Serie!`, { kicker: hot.name, sub: "brennt gerade richtig!", cls: "co-fire", sound: SFX.streak }))) return; }
   const now = leaderId();
-  if (prevLeader && now && prevLeader !== now) { say(`${teamById(now).name} übernimmt die Führung!`); await FX.callout("Führungswechsel!", { kicker: teamById(now).name, sub: "übernimmt die Spitze", sound: SFX.sting, cls: "co-gold" }); }
+  if (prevLeader && now && prevLeader !== now) { Voice.after(`${teamById(now).name} übernimmt die Führung!`, { alive }); await FX.callout("Führungswechsel!", { kicker: teamById(now).name, sub: "übernimmt die Spitze", sound: SFX.sting, cls: "co-gold" }); }
 }
 
 /* ---------- Round intro: the big title slam ---------- */

@@ -53,7 +53,7 @@ IMG.ill_hoeren = IMG.ill_hoeren || svgURI(`<svg xmlns="http://www.w3.org/2000/sv
 /* ---------- Moderator voice (the browser's own German voice) ---------- */
 const Voice = (() => {
   const syn = "speechSynthesis" in window ? window.speechSynthesis : null;
-  let voice = null, list = [], seq = 0;
+  let voice = null, list = [], seq = 0, busy = Promise.resolve();
   const rank = (v) => (/natural|neural|online/i.test(v.name) ? 0 : /google/i.test(v.name) ? 1 : /(katja|hedda|anna|petra|marlene|vicki|helena|seraphina|amala)/i.test(v.name) ? 2 : 3);
   function pick() {
     try {
@@ -74,7 +74,7 @@ const Voice = (() => {
       text = String(text || "").replace(/\s+/g, " ").trim();
       if (!text || !(o.force || this.on)) return Promise.resolve(false);
       const my = ++seq;
-      return new Promise((res) => {
+      return (busy = new Promise((res) => {
         let done = false; const fin = (v) => { if (!done) { done = true; res(v); } };
         try {
           syn.cancel();
@@ -85,7 +85,13 @@ const Voice = (() => {
           setTimeout(() => { if (my === seq) { try { syn.speak(u); } catch { fin(false); } } else fin(false); }, 70);
           setTimeout(() => fin(false), Math.min(22000, 2500 + text.length * 115));
         } catch { fin(false); }
-      });
+      }));
+    },
+    // Speak once the current line has ended instead of cutting it off. Dropped if another line starts
+    // or the voice is stopped meanwhile, or if o.alive() says the moment has passed (the view changed).
+    after(text, o = {}) {
+      const my = seq;
+      return busy.then(() => (my === seq && (!o.alive || o.alive()) ? this.say(text, o) : false));
     }
   };
 })();

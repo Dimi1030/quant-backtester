@@ -186,7 +186,9 @@ MQTT-Server durch, samt Serverausfall, neu geladenen Handys und Laptop (`--real`
 `/quant-backtester/` wie bei GitHub Pages. `test_relay.js` prüft die Verbindungsschicht allein. `test_screen.js`
 spielt ein ganzes Spiel am Bildschirm, `test_live.js` den Live-Modus der claude.ai-Version
 (`GQ_FILE=…` wählt die Datei); `mocks.js` ersetzt dort die Live-Verbindung und die
-Sprachausgabe. Die lokalen Server (`brokers.js`) brauchen die npm-Pakete `aedes` und
+Sprachausgabe. `test_voice.js` prüft die Moderator-Stimme beim Führungswechsel: Die Ansage
+wartet, bis die richtige Antwort ausgesprochen ist, und entfällt, wenn die Spielleitung schon
+weitergeschaltet hat. Die lokalen Server (`brokers.js`) brauchen die npm-Pakete `aedes` und
 `aedes-server-factory`, das QR-Lesen im Test `jsqr`.
 
 ## Bildnachweise

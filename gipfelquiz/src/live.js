@@ -329,7 +329,8 @@ function viewPlayer() {
   } else if (st.ph === "board" && st.wh) {
     const tm = h.presence.teams.find((x) => x.id === st.wh.t) || { n: "?", a: "simba" }; const mine = st.wh.t === P.team;
     const res = st.wh.r ? WHEEL.find((w) => w.id === st.wh.r) : null;
-    body = st.wh.s === "ready" && mine ? `<div class="pmsg pwheel">${I.wheel}<div class="pbig">Ihr dürft drehen!</div><p>Das Glücksrad gibt euch eine zweite Chance.</p><button class="btn primary big pfull" data-act="pSpin" ${PS.whs ? "disabled" : ""}>${PS.whs ? "Gleich dreht es sich …" : "Glücksrad drehen!"}</button></div>`
+    const spun = PS.whs === st.gid + ":" + (st.r - 1);   // only this round's wheel: a spin in an earlier round must not lock the button
+    body = st.wh.s === "ready" && mine ? `<div class="pmsg pwheel">${I.wheel}<div class="pbig">Ihr dürft drehen!</div><p>Das Glücksrad gibt euch eine zweite Chance.</p><button class="btn primary big pfull" data-act="pSpin" ${spun ? "disabled" : ""}>${spun ? "Gleich dreht es sich …" : "Glücksrad drehen!"}</button></div>`
       : `<div class="pmsg pwheel">${I.wheel}<div class="pbig">${res ? esc(res.t) : "Das Glücksrad dreht sich …"}</div><p>${res ? "Schaut auf den Fernseher!" : `für ${esc(tm.n)}`}</p></div>`;
   } else if (st.ph === "intro") {
     const R = roundById(st.ri) || { title: "", sub: "", colors: ["safran", "udongo"] };

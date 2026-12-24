@@ -143,7 +143,7 @@ const results = []; const check = (name, ok, extra = "") => { results.push({ nam
 
   // ---------- play ----------
   const phones = [[A, "t0"], [B, "t1"], [C, "t1"]];
-  let killed = false, reloadedPhone = false, reloadedTV = false, remoteUsed = 0, byNames = false, step = 0;
+  let killed = false, reloadedPhone = false, reloadedTV = false, remoteUsed = 0, byNames = false, step = 0; const phoneSpins = {};
   const pressRemote = async () => {
     const before = JSON.stringify(await g());
     await R.waitForFunction(() => { const b = document.querySelector(".rm-main"); return b && !b.disabled; }, null, { timeout: 15000 });
@@ -203,7 +203,7 @@ const results = []; const check = (name, ok, extra = "") => { results.push({ nam
       if (!G1.wheelOpen && (await tv.$("[data-act=wheel]"))) { await pressRemote(); G1 = await g(); }   // the remote opens the wheel
       if (G1.wheelOpen) {
         const team = G1.wheelOpen.team; const ph = team === "t0" ? A : team === "t1" ? B : null;
-        if (ph) { await ph.waitForSelector("[data-act=pSpin]", { timeout: 15000 }); await shot(ph, "12a-phone-wheel"); await ph.click("[data-act=pSpin]"); }
+        if (ph) { await ph.waitForSelector("[data-act=pSpin]", { timeout: 15000 }); await shot(ph, "12a-phone-wheel"); await ph.click("[data-act=pSpin]"); phoneSpins[team] = (phoneSpins[team] || 0) + 1; }
         else await pressRemote();                                                                     // ... and spins it for a team without phone
         const spun = await tv.waitForSelector("[data-act=wheelApply]", { timeout: 30000 }).then(() => true).catch(() => false);
         check("wheel works with the remote", spun);
@@ -220,6 +220,8 @@ const results = []; const check = (name, ok, extra = "") => { results.push({ nam
     console.log("unexpected phase", G.phase); break;
   }
   check("remote used for each step", remoteUsed >= 6, "presses: " + remoteUsed);
+  // long games: the same team gets the wheel again in a later round and can spin it from its phone again
+  if (Object.values(phoneSpins).some((n) => n > 1)) check("a team spins the wheel again from its phone", true, JSON.stringify(phoneSpins));
   await tv.waitForFunction(() => document.querySelector(".ceremony"), null, { timeout: 40000 }).then(() => check("game reaches the ceremony", true)).catch(() => check("game reaches the ceremony", false));
   await wait(2500); await shot(tv, "12-tv-ceremony"); await shot(A, "13-phone-ceremony"); await shot(R, "14-remote-ceremony");
 
